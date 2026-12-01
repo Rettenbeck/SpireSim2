@@ -42,7 +42,7 @@ Source: STS2_Ironclad_Karten(1).xlsx; descriptions are summaries, not independen
 | Evil Eye | Yes | Yes | Implemented; through phase 5.2c tests passed |
 | Expect a Fight | Yes | Yes | Implemented; baseline 5.2e.1 tests passed |
 | Feel No Pain | Yes | Yes | Implemented; baseline 5.2e.1 tests passed |
-| Fight Me! | Yes | Yes | Implemented; 5.2f.1 tests pending |
+| Fight Me! | Yes | Yes | Implemented; 5.2f.2 suite user-reported passed |
 | Flame Barrier | Yes | Yes | Defined in 5.2f.2; suite passed, see KnownIssues |
 | Forgotten Ritual | Yes | Yes | Implemented; through phase 5.2c tests passed |
 | Hemokinesis | Yes | Yes | Implemented; phase 5.2a tests passed |
@@ -67,13 +67,13 @@ Source: STS2_Ironclad_Karten(1).xlsx; descriptions are summaries, not independen
 | Whirlwind | Yes | Yes | Implemented; phase 5.2a tests passed |
 | Aggression | Yes | Yes | Implemented; baseline 5.2e.1 tests passed |
 | Barricade | Yes | Yes | Implemented; baseline 5.2e.1 tests passed |
-| Brand | Yes | Yes | Implemented; 5.2f.1 tests pending |
+| Brand | Yes | Yes | Implemented; 5.2f.2 suite user-reported passed |
 | Cascade | Yes | Yes | Implemented; baseline 5.2e.1 tests passed |
 | Conflagration | Yes | Yes | Implemented; phase 5.2a tests passed |
 | Crimson Mantle | Yes | Yes | Implemented; baseline 5.2e.1 tests passed |
 | Dark Embrace | Yes | Yes | Implemented; baseline 5.2e.1 tests passed |
 | Demon Form | Yes | Yes | Implemented; baseline 5.2e.1 tests passed |
-| Dominate | Yes | Yes | Implemented; 5.2f.1 tests pending |
+| Dominate | Yes | Yes | Implemented; 5.2f.2 suite user-reported passed |
 | Feed | Yes | Yes | Defined in 5.2f.2; suite passed, see KnownIssues |
 | Fiend Fire | Yes | Yes | Implemented; through phase 5.2c tests passed |
 | Hellraiser | Yes | Yes | Implemented; baseline 5.2e.1 tests passed |
@@ -83,7 +83,7 @@ Source: STS2_Ironclad_Karten(1).xlsx; descriptions are summaries, not independen
 | Midnight | No | No | Multiplayer deferred |
 | Not Yet | Yes | Yes | Implemented; phase 5.2a tests passed |
 | Offering | Yes | Yes | Implemented; phase 5.2a tests passed |
-| One-Two Punch | Yes | Yes | Implemented; 5.2f.1 tests pending |
+| One-Two Punch | Yes | Yes | Implemented; 5.2f.2 suite user-reported passed |
 | Pact's End | Yes | Yes | Implemented; through phase 5.2c tests passed |
 | Primal Force | Yes | Yes | Implemented; through phase 5.2c tests passed |
 | Pyre | Yes | Yes | Implemented; baseline 5.2e.1 tests passed |

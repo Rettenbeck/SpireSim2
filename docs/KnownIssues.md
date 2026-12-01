@@ -1,11 +1,10 @@
 # Known issues and open assumptions
-## P0 — 5.2g.1 rule corrections
-1. Cruelty: FinalIroncladData.Cruelty multiplies already rounded damage. Add percentage points to Vulnerable stage, test mixed stacks/Weak/rounding.
-2. Unmovable: current multiplier (1+Amount) on first card block is wrong. First N eligible direct gains doubled, exclude Rage/potions/passives; Evil Eye currently aggregated, split as appropriate. Pure calculation, consume at actual gain. Clarify one-charge Evil Eye, zero gain and mid-turn power application.
-3. Howl: handler queues AutoPlayCard with Value=1, forcing exhaust. Use normal finalization to Discard; test no exhaust event and no repeated end-turn trigger.
-4. Flame Barrier: align temporary Thorns semantics and expiry; test blocked attacks and reactive damage non-recursion. Colossus expiry and source filters need regression.
-5. X: variable cost already bypasses normal cost calculation, but NextFreeAttack consumed unconditionally on attack. Confirm charge consumption and free autoplay interaction. Test energy/stars and Corruption.
-6. Generation: static Ironclad arrays in FinalIroncladData; audit against workbook, introduce player-character pools without copying static data. Regent data not yet available.
+## P0 — 5.2g.1 validation pending
+- Corrections implemented, not compiled or executed locally. Run full suite and benchmarks before advancing.
+- Unmovable assumptions: zero gain does not consume; mid-turn additional stacks increase quota; replay is a separate execution. Evil Eye split applies Dexterity to each gain (not independently game-confirmed). Rage excluded explicitly. Nested execution and clone audit pending.
+- NextFreeAttack on free autoplay remains unconfirmed; current consumption retained. X and star payment rules confirmed. Additional cost/replay interactions require validation.
+- Character pools use player DefinitionId; 0 Ironclad, unregistered character returns empty (no generation). Regent pool not available. Workbook name sets audited, no live-game validation.
+- Flame Barrier shares Thorns handler; generic damage-event vs attack distinction remains a later audit (e.g. Juggernaut). Colossus expiry ordering still subject to TurnStart audit.
 
 ## P1 — 5.2g.2 correctness audit
 - Terminal cleanup drops pending reactions/played events; Feed only special synchronous fatal, minion exclusions unknown.

@@ -1,17 +1,11 @@
-# Handoff — 5.2g.0 (2026-12-01)
-Latest code: 5.2f.2, user-reported 164/164 tests passed. 5.2g.0 is documentation only; no new tests run. 85/85 Ironclad singleplayer entries defined, five multiplayer deferred. Reference v0.111.1. Search project placeholder; enemy AI simplified. Next: 5.2g.1, not yet implemented.
+# Handoff — 5.2g.1 (2026-12-01)
+Implementation candidate; build/tests/benchmarks not executed (no dotnet SDK). Last validated baseline 5.2f.2: user-reported 164/164. 85/85 Ironclad singleplayer definitions; five multiplayer deferred. Reference v0.111.1. Search placeholder; enemy AI simplified.
 
-Read AGENTS.md, docs/Architecture.md, docs/VerifiedRules.md and docs/KnownIssues.md first. Inspect actual source before modifying. In particular FinalIroncladData.cs, CombatSimulator.cs, IroncladDynamicData.cs, EventData.cs and FinalIroncladTests.cs. Existing tests may encode incorrect rules and need intentional correction.
+Read AGENTS.md, docs/Architecture.md, docs/VerifiedRules.md and docs/KnownIssues.md. 5.2g.1 changes: additive Vulnerable stage, Unmovable per execution with persistent card marker and turn counter, separate Evil Eye gains, Howl normal finalization, shared Thorns handler, Colossus source filter, character-keyed generation pools. X payment unchanged; user confirmed X attacks consume NextFreeAttack and stars are not discounted. Pool audit: 80 eligible cards, 34 attacks, exact name sets match workbook. Character key uses player DefinitionId (0 Ironclad); unregistered pools empty. No Regent data invented.
 
-## Next phase acceptance
-- Cruelty adds 25/50 percentage points to Vulnerable, additive stacks, not post-rounded multiplier.
-- Unmovable doubles first N eligible direct card block instances per turn; passive block, potion and Rage excluded. Evil Eye has two block gains; exact single-charge interaction still open. Keep calculations pure; consume only on actual gain.
-- Howl from Beyond auto-plays from Exhaust and goes to Discard, no forced exhaust (current handler passes force-exhaust=1).
-- Flame Barrier is temporary Thorns, including fully blocked attacks; unify semantics where practical. Colossus lasts one turn.
-- X costs unaffected by discounts/increases; free autoplay snapshots current X without payment; replay retains original X. Whether next-free charge is consumed by X attack remains open.
-- Generation uniform over player's character Common/Uncommon/Rare; exclude Basic/Ancient/token/multiplayer. Current static Ironclad pools need character-aware design and workbook audit.
-- Regression tests, update docs; no speculative performance refactor yet.
+Next: validate 5.2g.1 on Windows before 5.2g.2. Open assumptions: zero block does not consume, additional stacks increase available quota, replay counts as separate execution, free autoplay consumes NextFreeAttack (existing behavior). See KnownIssues. No profiling changes.
 
 Latest baseline ns: CopyFrom 20/40/80 218.6/282.1/389.1; Simulation 401.4; Event 705.0; AreaMultiHit 745.7; ReplayAttack 1044; AutoPlayReshuffle 2638. All non-Clone measured cases 0 B. See CSV. Next 5.2g.2 invariants, 5.2g.3 profiling, 5.3 Regent, 6 search.
 
-New chat: upload this ZIP or provide repository access; ask for read-only handoff review first, then implement 5.2g.1 after confirming understanding. Git tag suggestion: phase-5.2g.0. No Git remote actions performed.
+
+5.2g.1 validation fix: user reported 172/174 passing on Windows; CrueltyDamage expected 189 instead of 190 (floor(6 * 1.75) = 10), and HowlReturnsToDiscard ignored the initial exhaust counted by CreateCard/MoveCard after StartCombat. Corrected both tests; Howl checks unchanged combat exhaust count across both turns. No production code changes. Corrected candidate not rerun; benchmarks pending.

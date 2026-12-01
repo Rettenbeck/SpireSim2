@@ -17,3 +17,7 @@
 | 5.2g.0 | Documentation only, source unchanged | inherited 164, not rerun |
 
 Original chronological README and mechanics preserved in history/.
+
+| 5.2g.1 | Rule corrections and character pools; regression additions | Not run |
+
+5.2g.1 validation fix: user reported 172/174 passing on Windows; CrueltyDamage expected 189 instead of 190 (floor(6 * 1.75) = 10), and HowlReturnsToDiscard ignored the initial exhaust counted by CreateCard/MoveCard after StartCombat. Corrected both tests; Howl checks unchanged combat exhaust count across both turns. No production code changes. Corrected candidate not rerun; benchmarks pending.

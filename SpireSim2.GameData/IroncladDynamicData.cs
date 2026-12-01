@@ -34,7 +34,7 @@ internal static class IroncladDynamicData {
             case 104: Push(EffectType.TemporaryStrength,v,to:p); break;
             case 105: Push(EffectType.TemporaryStrength,-v); break;
             case 106: if(s.IsAlive(target))Push(EffectType.DamageRepeat,v,s.Creature(target).Vulnerable>0?2:1); break;
-            case 107: Push(EffectType.GainBlock,v*(s.Player.CardsExhaustedThisTurn>0?2:1)); break;
+            case 107: if(s.Player.CardsExhaustedThisTurn>0)Push(EffectType.GainBlock,v); Push(EffectType.GainBlock,v); break;
             case 108: Push(EffectType.GainBlock,(s.Card(e.SourceId).Upgraded?16:15)+v*s.Creature(p).Strength); break;
             case 109: Push(EffectType.GainBlock,v*s.Player.AttacksPlayedThisTurn); break;
             case 110: Push(EffectType.DamageRepeat,5,s.Player.HpLossEventsThisTurn>0?v:1); break;

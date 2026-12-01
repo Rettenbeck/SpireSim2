@@ -25,10 +25,8 @@ public static class FinalIroncladData {
         yield return new(405,Stoke);
         yield return new(406,(sim,s,e)=>Generate(sim,s,false,e.Value!=0));
     }
-    private static readonly CardId[] pool={CardId.Anger,CardId.Armaments,CardId.BloodWall,CardId.BodySlam,CardId.Breakthrough,CardId.Cinder,CardId.Havoc,CardId.Headbutt,CardId.IronWave,CardId.MoltenFist,CardId.PerfectedStrike,CardId.PommelStrike,CardId.SetupStrike,CardId.ShrugItOff,CardId.SwordBoomerang,CardId.Taunt,CardId.Thunderclap,CardId.Tremble,CardId.TrueGrit,CardId.TwinStrike,CardId.AshenStrike,CardId.BattleTrance,CardId.BloodLetting,CardId.Bludgeon,CardId.Bully,CardId.BurningPact,CardId.Colossus,CardId.Cruelty,CardId.Dismantle,CardId.DrumOfBattle,CardId.EvilEye,CardId.ExpectAFight,CardId.FeelNoPain,CardId.FightMe,CardId.FlameBarrier,CardId.ForgottenRitual,CardId.Hemokinesis,CardId.HowlFromBeyond,CardId.InfernalBlade,CardId.Inferno,CardId.Inflame,CardId.Juggling,CardId.Pillage,CardId.Rage,CardId.Rampage,CardId.Rupture,CardId.SecondWind,CardId.Spite,CardId.Stampede,CardId.Stomp,CardId.StoneArmor,CardId.Unrelenting,CardId.Uppercut,CardId.Vicious,CardId.Whirlwind,CardId.Aggression,CardId.Barricade,CardId.Brand,CardId.Cascade,CardId.Conflagration,CardId.CrimsonMantle,CardId.DarkEmbrace,CardId.DemonForm,CardId.Dominate,CardId.Feed,CardId.FiendFire,CardId.Hellraiser,CardId.Impervious,CardId.Juggernaut,CardId.Mangle,CardId.NotYet,CardId.Offering,CardId.OneTwoPunch,CardId.PactsEnd,CardId.PrimalForce,CardId.Pyre,CardId.Stoke,CardId.TearAsunder,CardId.Thrash,CardId.Unmovable};
-    private static readonly CardId[] attacks={CardId.Anger,CardId.BodySlam,CardId.Breakthrough,CardId.Cinder,CardId.Headbutt,CardId.IronWave,CardId.MoltenFist,CardId.PerfectedStrike,CardId.PommelStrike,CardId.SetupStrike,CardId.SwordBoomerang,CardId.Thunderclap,CardId.TwinStrike,CardId.AshenStrike,CardId.Bludgeon,CardId.Bully,CardId.Dismantle,CardId.FightMe,CardId.Hemokinesis,CardId.HowlFromBeyond,CardId.Pillage,CardId.Rampage,CardId.Spite,CardId.Stomp,CardId.Unrelenting,CardId.Uppercut,CardId.Whirlwind,CardId.Conflagration,CardId.Feed,CardId.FiendFire,CardId.Mangle,CardId.PactsEnd,CardId.TearAsunder,CardId.Thrash};
     private static void Generate(CombatSimulator sim,CombatState s,bool attack,bool upgraded) {
-        var choices=attack?attacks:pool; int id=s.CreateCard((int)choices[s.EffectRng.NextInt(choices.Length)],s.Pile(PileType.Hand).Length<10?PileType.Hand:PileType.Discard,upgraded); sim.RegisterEntity(s,id); if(attack)s.Attributes(id).GetOrAdd(AttributeType.TemporaryFree)=1;
+        var choices=sim.GenerationPool(s,attack); if(choices.IsEmpty)return; int id=s.CreateCard((int)choices[s.EffectRng.NextInt(choices.Length)],s.Pile(PileType.Hand).Length<10?PileType.Hand:PileType.Discard,upgraded); sim.RegisterEntity(s,id); if(attack)s.Attributes(id).GetOrAdd(AttributeType.TemporaryFree)=1;
     }
     private static void Stoke(CombatSimulator sim,CombatState s,EffectInstance e) {
         var hand=s.Pile(PileType.Hand); for(int i=0;i<hand.Length;i++)sim.Enqueue(s,new(EffectType.Specialized,e.SourceId,-1,e.Value,406));
@@ -42,17 +40,16 @@ public static class FinalIroncladData {
     }
     public static EventDefinition[] Events()=>new EventDefinition[] {
         new(EntityType.Buff,(int)BuffId.Colossus,new EventBinding(EventType.CalculateDamage,Colossus),new EventBinding(EventType.OnTurnStart,Expire)),
-        new(EntityType.Buff,(int)BuffId.Cruelty,new EventBinding(EventType.CalculateDamage,Cruelty)),
-        new(EntityType.Buff,(int)BuffId.FlameBarrier,new EventBinding(EventType.AfterDamageApplied,Flame),new EventBinding(EventType.OnTurnStart,Expire)),
+        new(EntityType.Buff,(int)BuffId.Cruelty,new EventBinding(EventType.CalculateVulnerableBonus,Cruelty)),
+        new(EntityType.Buff,(int)BuffId.FlameBarrier,new EventBinding(EventType.AfterDamageApplied,EventData.Thorns),new EventBinding(EventType.OnTurnStart,Expire)),
         new(EntityType.Buff,(int)BuffId.Unmovable,new EventBinding(EventType.CalculateBlock,Unmovable)),
         new(EntityType.Card,(int)CardId.DrumOfBattle,new EventBinding(EventType.AfterCardExhausted,Drum)),
         new(EntityType.Card,(int)CardId.HowlFromBeyond,new EventBinding(EventType.OnTurnEnd,Howl))
     };
-    private static void Colossus(CombatState s,int id,ref CalculationContext c) { if(c.TargetId==s.PlayerId&&s.IsAlive(c.SourceId)&&s.Creature(c.SourceId).Vulnerable>0)c.Value/=2; }
-    private static void Cruelty(CombatState s,int id,ref CalculationContext c) { if(c.SourceId==s.PlayerId&&c.TargetId>=0&&s.IsAlive(c.TargetId)&&s.Creature(c.TargetId).Vulnerable>0)c.Value=(int)Math.Min(int.MaxValue,(long)c.Value*(100+s.Owned(id).Amount)/100); }
-    private static void Unmovable(CombatState s,int id,ref CalculationContext c) { if(c.TargetId==s.PlayerId&&c.CardId>=0&&!s.Attributes(s.PlayerId).Exists(AttributeType.FirstBlockUsed))c.Value=(int)Math.Min(int.MaxValue,(long)c.Value*(1+s.Owned(id).Amount)); }
+    private static void Colossus(CombatState s,int id,ref CalculationContext c) { if(c.TargetId==s.PlayerId&&s.IsAlive(c.SourceId)&&s.GetEntity(c.SourceId).Type==EntityType.Enemy&&s.Creature(c.SourceId).Vulnerable>0)c.Value/=2; }
+    private static void Cruelty(CombatState s,int id,ref CalculationContext c) { if(c.SourceId==s.GetEntity(id).OwnerId)c.Value+=s.Owned(id).Amount; }
+    private static void Unmovable(CombatState s,int id,ref CalculationContext c) { if(c.TargetId!=s.GetEntity(id).OwnerId||c.CardId<0||s.Card(c.CardId).Pile!=PileType.Play||s.GetEntity(c.CardId).DefinitionId==(int)CardId.Rage)return; bool active=s.Attributes(c.CardId).Exists(AttributeType.UnmovableActive); if(active||s.Attributes(c.TargetId).GetOrDefault(AttributeType.FirstBlockUsed)<s.Owned(id).Amount) { c.Value=(int)Math.Min(int.MaxValue,2L*c.Value); c.ConsumeBlockCharge=!active; } }
     private static void Expire(CombatSimulator sim,CombatState s,int id,CombatEvent e) { if(e.SourceId==s.PlayerId)s.DeleteEntity(id); }
-    private static void Flame(CombatSimulator sim,CombatState s,int id,CombatEvent e) { if(e.TargetId==s.PlayerId&&s.IsAlive(e.SourceId)&&s.GetEntity(e.SourceId).Type==EntityType.Enemy)sim.Enqueue(s,new(EffectType.ReactiveDamage,s.PlayerId,e.SourceId,s.Owned(id).Amount)); }
     private static void Drum(CombatSimulator sim,CombatState s,int id,CombatEvent e) { if(e.CardId==id)sim.Enqueue(s,new(EffectType.GainEnergy,id,-1,s.Card(id).Upgraded?3:2)); }
-    private static void Howl(CombatSimulator sim,CombatState s,int id,CombatEvent e) { if(e.SourceId==s.PlayerId&&s.Card(id).Pile==PileType.Exhaust)sim.Enqueue(s,new(EffectType.AutoPlayCard,id,-1,1)); }
+    private static void Howl(CombatSimulator sim,CombatState s,int id,CombatEvent e) { if(e.SourceId==s.PlayerId&&s.Card(id).Pile==PileType.Exhaust)sim.Enqueue(s,new(EffectType.AutoPlayCard,id,-1,0)); }
 }

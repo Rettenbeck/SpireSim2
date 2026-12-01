@@ -21,14 +21,15 @@ User-confirmed means explicitly clarified by user in project discussion; only Ca
 | Replay | N extra executions, same entity, original target even if dead, original X, no extra costs, attack count and played event each execution, one exhaust; Rampage 10+15+20 for Replay 2 | ReplayTests |
 | One-Two Punch | Adds to Replay | ReplayTests |
 | Free X | Current energy/stars, no payment; normal cost modifiers cannot change X | ReplayTests; new regression needed |
+| NextFreeAttack | X attacks consume charge even when paying X; only energy discounted, not stars (user confirmation 2026-12-01) | FinalIroncladTests |
 | Forced unplayable | No effect, discard | FinalIroncladTests |
 | Cruelty | Add 25/50 percentage points to standard 50% Vulnerable bonus; three normal => 225% total damage | Existing test needs correction |
-| Unmovable | First N direct card block gains doubled, passive/potion/Rage excluded; Evil Eye both gains can be doubled; single-charge interaction unclear | Existing test needs expansion |
+| Unmovable | First N eligible card executions doubled, passive/potion/Rage excluded; one charge doubles both Evil Eye gains (user confirmation 2026-12-01) | Existing test needs expansion |
 | Colossus | One turn | FinalIroncladTests |
 | Flame Barrier | Temporary Thorns, fully blocked attacks trigger | FinalIroncladTests |
 | Howl | From Exhaust to Discard after autoplay, no inherent exhaust | Existing test needs correction |
 | Feed | Fatal increases max and current HP, including last enemy | FinalIroncladTests |
 | Stoke | Snapshot exhaust hand, resolve reactions before generation | FinalIroncladTests |
-| Generation | Uniform individual Common/Uncommon/Rare cards of player's character; no Basic/Ancient | Pool audit and new tests needed |
+| Generation | Uniform individual Common/Uncommon/Rare cards of player's character; no Basic/Ancient/token/multiplayer | Pool audit and new tests needed |
 
 Test-area names are navigation aids, not claims that every listed nuance has a regression test.

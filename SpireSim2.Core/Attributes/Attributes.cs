@@ -1,6 +1,6 @@
 namespace SpireSim2.Core;
 
-public enum AttributeType { None, AttackDamage, BlockValue, BuffToGain, Thorns, Plating, EnergyCost, TemporaryStrength, BonusDamage, HpLossPerTurn, Replay, NextAttackReplay, NoDraw, TemporaryFree, NextFreeAttack, FirstBlockUsed, FatalMaxHp }
+public enum AttributeType { None, AttackDamage, BlockValue, BuffToGain, Thorns, Plating, EnergyCost, TemporaryStrength, BonusDamage, HpLossPerTurn, Replay, NextAttackReplay, NoDraw, TemporaryFree, NextFreeAttack, FirstBlockUsed, FatalMaxHp, UnmovableActive }
 public struct Attribute { public AttributeType Type; public int Value; }
 // Owned by CombatState; never copy this struct as an independent mutable value.
 public struct Attributes

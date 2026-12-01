@@ -83,14 +83,16 @@ public sealed class GameData
 {
     private readonly Dictionary<int,(CardDefinition Normal,CardDefinition Upgraded)> cards=new();
     private readonly Dictionary<int,EnemyDefinition> enemies=new();
+    private readonly Dictionary<int,CardId[]> generationPools=new(), attackPools=new();
+    public ReadOnlySpan<CardId> GenerationPool(int character,bool attack)=> (attack?attackPools:generationPools).GetValueOrDefault(character) ?? Array.Empty<CardId>();
     private readonly Dictionary<int,BuffDefinition> buffs=new();
     public BuffDefinition Buff(int id)=>buffs[id];
     private readonly Dictionary<int,SpecializedHandler> specialized=new();
     internal SpecializedHandler Specialized(int id)=>specialized[id];
     private readonly Dictionary<(EntityType,int),EventDefinition> events=new();
     internal EventDefinition? EventDefinition(Entity e)=>events.GetValueOrDefault((e.Type,e.DefinitionId));
-    public GameData(IEnumerable<(CardDefinition Normal,CardDefinition Upgraded)> cards,IEnumerable<EnemyDefinition> enemies,IEnumerable<EventDefinition>? eventDefinitions=null,IEnumerable<KeyValuePair<int,SpecializedHandler>>? handlers=null,IEnumerable<BuffDefinition>? buffDefinitions=null)
-    { if(buffDefinitions!=null)foreach(var b in buffDefinitions)buffs.Add(b.Id,b); foreach(var pair in cards) { if(pair.Normal.Id!=pair.Upgraded.Id) throw new ArgumentException("Mismatched card IDs"); this.cards.Add((int)pair.Normal.Id,pair); } foreach(var e in enemies) { if(e.AttackDamage<0) throw new ArgumentException("Negative enemy attack"); this.enemies.Add(e.Id,e); } if(eventDefinitions!=null)foreach(var d in eventDefinitions)events.Add((d.EntityType,d.DefinitionId),d); if(handlers!=null)foreach(var h in handlers)specialized.Add(h.Key,h.Value); }
+    public GameData(IEnumerable<(CardDefinition Normal,CardDefinition Upgraded)> cards,IEnumerable<EnemyDefinition> enemies,IEnumerable<EventDefinition>? eventDefinitions=null,IEnumerable<KeyValuePair<int,SpecializedHandler>>? handlers=null,IEnumerable<BuffDefinition>? buffDefinitions=null,IEnumerable<KeyValuePair<int,CardId[]>>? pools=null)
+    { if(buffDefinitions!=null)foreach(var b in buffDefinitions)buffs.Add(b.Id,b); foreach(var pair in cards) { if(pair.Normal.Id!=pair.Upgraded.Id) throw new ArgumentException("Mismatched card IDs"); this.cards.Add((int)pair.Normal.Id,pair); } foreach(var e in enemies) { if(e.AttackDamage<0) throw new ArgumentException("Negative enemy attack"); this.enemies.Add(e.Id,e); } if(eventDefinitions!=null)foreach(var d in eventDefinitions)events.Add((d.EntityType,d.DefinitionId),d); if(handlers!=null)foreach(var h in handlers)specialized.Add(h.Key,h.Value); if(pools!=null)foreach(var p in pools) { var ids=(CardId[])p.Value.Clone(); if(ids.Distinct().Count()!=ids.Length)throw new ArgumentException("Duplicate generation card"); generationPools.Add(p.Key,ids); attackPools.Add(p.Key,ids.Where(id=>Card((int)id,false).Type==CardType.Attack).ToArray()); } }
     public CardDefinition Card(int id,bool upgraded) { var pair=cards[id]; return upgraded?pair.Upgraded:pair.Normal; }
     public EnemyDefinition Enemy(int id)=>enemies[id];
 }

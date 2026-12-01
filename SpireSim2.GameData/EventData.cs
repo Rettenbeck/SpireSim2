@@ -12,7 +12,7 @@ public static class EventData
         new(EntityType.Relic,(int)RelicId.BagOfPreparation,new EventBinding(EventType.AfterFirstDraw,Bag)),
         new(EntityType.Enhancement,(int)EnhancementId.Discount,new EventBinding(EventType.CalculateEnergyCost,Discount))
     };
-    private static void Thorns(CombatSimulator sim,CombatState s,int id,CombatEvent e) { int owner=s.GetEntity(id).OwnerId; if(e.TargetId==owner&&e.SourceId!=owner&&s.IsAlive(e.SourceId)&&s.Owned(id).Amount>0)sim.Enqueue(s,new(EffectType.ReactiveDamage,owner,e.SourceId,s.Owned(id).Amount)); }
+    internal static void Thorns(CombatSimulator sim,CombatState s,int id,CombatEvent e) { int owner=s.GetEntity(id).OwnerId; if(e.TargetId==owner&&e.SourceId!=owner&&s.IsAlive(e.SourceId)&&s.Owned(id).Amount>0)sim.Enqueue(s,new(EffectType.ReactiveDamage,owner,e.SourceId,s.Owned(id).Amount)); }
     private static void ReducePlating(CombatSimulator sim,CombatState s,int id,CombatEvent e) { if(e.TargetId==s.GetEntity(id).OwnerId&&e.Value>0) { if(--s.Owned(id).Amount<=0)s.DeleteEntity(id); } }
     private static void Plating(CombatSimulator sim,CombatState s,int id,CombatEvent e) { int owner=s.GetEntity(id).OwnerId; if(e.SourceId==owner)sim.Enqueue(s,new(EffectType.GainOwnerBlock,id,owner,s.Owned(id).Amount)); }
     private static void PenNibDamage(CombatState s,int id,ref CalculationContext e) { if(e.SourceId==s.GetEntity(id).OwnerId&&e.CardId>=0&&s.Owned(id).Amount==9)e.Value=(int)Math.Min(int.MaxValue,2L*e.Value); }
