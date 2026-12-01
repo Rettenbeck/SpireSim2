@@ -98,3 +98,5 @@ Source: STS2_Ironclad_Karten(1).xlsx; descriptions are summaries, not independen
 85 / 85 singleplayer cards defined; baseline 5.2f.2: 164 tests passed (user report).
 
 Generated card: Giant Rock / Giant Rock+ implemented (not in regular pool).
+
+Latest validated suite: 5.2g.1-fix1, 174/174 (user report). 5.2g.2a adds structural tests only; no card coverage changes.
