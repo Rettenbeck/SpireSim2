@@ -1,0 +1,46 @@
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "SpireSim2.Core", "SpireSim2.Core\SpireSim2.Core.csproj", "{E4110EC4-CD62-45D9-A8BE-885A334D6CF6}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "SpireSim2.GameData", "SpireSim2.GameData\SpireSim2.GameData.csproj", "{9500E9A4-417E-4D80-9702-56D0A1E1BD03}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "SpireSim2.Search", "SpireSim2.Search\SpireSim2.Search.csproj", "{BDFE67A6-3C5E-4841-A7B0-3EB5C91A450E}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "SpireSim2.Tests", "SpireSim2.Tests\SpireSim2.Tests.csproj", "{212A730D-13D1-49E4-9211-2813E5DDE174}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "SpireSim2.Benchmarks", "SpireSim2.Benchmarks\SpireSim2.Benchmarks.csproj", "{22BB1673-440F-4B37-901F-48B1F23E5133}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "SpireSim2.Console", "SpireSim2.Console\SpireSim2.Console.csproj", "{1956A4BD-9926-49EE-A00C-5255B9D38BDB}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{E4110EC4-CD62-45D9-A8BE-885A334D6CF6}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{E4110EC4-CD62-45D9-A8BE-885A334D6CF6}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{E4110EC4-CD62-45D9-A8BE-885A334D6CF6}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{E4110EC4-CD62-45D9-A8BE-885A334D6CF6}.Release|Any CPU.Build.0 = Release|Any CPU
+		{9500E9A4-417E-4D80-9702-56D0A1E1BD03}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{9500E9A4-417E-4D80-9702-56D0A1E1BD03}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{9500E9A4-417E-4D80-9702-56D0A1E1BD03}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{9500E9A4-417E-4D80-9702-56D0A1E1BD03}.Release|Any CPU.Build.0 = Release|Any CPU
+		{BDFE67A6-3C5E-4841-A7B0-3EB5C91A450E}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{BDFE67A6-3C5E-4841-A7B0-3EB5C91A450E}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{BDFE67A6-3C5E-4841-A7B0-3EB5C91A450E}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{BDFE67A6-3C5E-4841-A7B0-3EB5C91A450E}.Release|Any CPU.Build.0 = Release|Any CPU
+		{212A730D-13D1-49E4-9211-2813E5DDE174}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{212A730D-13D1-49E4-9211-2813E5DDE174}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{212A730D-13D1-49E4-9211-2813E5DDE174}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{212A730D-13D1-49E4-9211-2813E5DDE174}.Release|Any CPU.Build.0 = Release|Any CPU
+		{22BB1673-440F-4B37-901F-48B1F23E5133}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{22BB1673-440F-4B37-901F-48B1F23E5133}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{22BB1673-440F-4B37-901F-48B1F23E5133}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{22BB1673-440F-4B37-901F-48B1F23E5133}.Release|Any CPU.Build.0 = Release|Any CPU
+		{1956A4BD-9926-49EE-A00C-5255B9D38BDB}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{1956A4BD-9926-49EE-A00C-5255B9D38BDB}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{1956A4BD-9926-49EE-A00C-5255B9D38BDB}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{1956A4BD-9926-49EE-A00C-5255B9D38BDB}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+EndGlobal

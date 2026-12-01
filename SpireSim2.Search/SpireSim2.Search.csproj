@@ -1,0 +1,1 @@
+<Project Sdk="Microsoft.NET.Sdk"><PropertyGroup></PropertyGroup><ItemGroup><ProjectReference Include="../SpireSim2.Core/SpireSim2.Core.csproj" /></ItemGroup></Project>

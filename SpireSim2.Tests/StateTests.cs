@@ -1,0 +1,9 @@
+using SpireSim2.Core;
+using Xunit;
+public class StateTests {
+ [Fact] public void CloneIsIndependent() { var s=new CombatState(42); int p=s.CreateCreature(EntityType.Player,1,80); int c=s.CreateCard(1,PileType.Draw); s.Attributes(c).GetOrAdd(AttributeType.AttackDamage)=6; var t=s.Clone(); t.Creature(p).Hp--; t.Attributes(c).Get(AttributeType.AttackDamage)++; t.DrawTop(); Assert.Equal(80,s.Creature(p).Hp); Assert.Equal(6,s.Attributes(c).Get(AttributeType.AttackDamage)); Assert.Equal(PileType.Draw,s.Card(c).Pile); Assert.Equal(s.DeckRng.NextUInt(),t.DeckRng.NextUInt()); }
+ [Fact] public void CopyFromReplacesLogicalContents() { var s=new CombatState(); int c=s.CreateCard(1,PileType.Hand); var t=s.Clone(); t.Attributes(c).GetOrAdd(AttributeType.BlockValue)=5; t.CreateCard(2,PileType.Draw); t.CopyFrom(s); Assert.Equal(1,t.EntityCount); Assert.Empty(t.Pile(PileType.Draw).ToArray()); Assert.False(t.Attributes(c).Exists(AttributeType.BlockValue)); t.CopyFrom(t); Assert.Equal(1,t.EntityCount); }
+ [Fact] public void DeletionCascadesAndIdsAreNotReused() { var s=new CombatState(); int c=s.CreateCard(1,PileType.Hand); int b=s.CreateOwned(EntityType.Enhancement,2,c); s.DeleteEntity(c); Assert.False(s.IsAlive(b)); Assert.Empty(s.Pile(PileType.Hand).ToArray()); Assert.True(s.CreateCard(1)>b); }
+ [Fact] public void DrawUsesEndAndPreservesOrder() { var s=new CombatState(); int a=s.CreateCard(1,PileType.Draw), b=s.CreateCard(2,PileType.Draw); Assert.Equal(b,s.DrawTop()); Assert.Equal(a,s.DrawTop()); Assert.Equal(-1,s.DrawTop()); Assert.Equal(new[]{b,a},s.Pile(PileType.Hand).ToArray()); }
+ [Fact] public void ShuffleIsDeterministic() { var s=new CombatState(123); for(int i=0;i<40;i++)s.CreateCard(i,PileType.Draw); var t=s.Clone(); s.ShuffleDrawPile(); t.ShuffleDrawPile(); Assert.Equal(s.Pile(PileType.Draw).ToArray(),t.Pile(PileType.Draw).ToArray()); }
+}

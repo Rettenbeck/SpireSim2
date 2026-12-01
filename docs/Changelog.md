@@ -1,0 +1,19 @@
+# Changelog
+| Phase | Main change | User-reported passing tests |
+|---|---|---:|
+| 1 | Typed state, clone/copy | 5 |
+| 2 | Basic simulation | 13 |
+| 3 | Pending decisions | 20 |
+| 4 | Events | 27 |
+| 5.1 | General effects | 35 |
+| 5.2a | Basic Ironclad | 77 |
+| 5.2b | Dynamic effects | 94 |
+| 5.2c | Manipulation/exhaust | 104 |
+| 5.2d.1 | Buff stacking/powers | 116 |
+| 5.2d.2 | Complex powers | 129 |
+| 5.2e.1 | AutoPlay/draw reactions | 137 |
+| 5.2f.1 | Replay/Cascade | 148 |
+| 5.2f.2 | Final twelve cards, Fatal, unplayable | 164 |
+| 5.2g.0 | Documentation only, source unchanged | inherited 164, not rerun |
+
+Original chronological README and mechanics preserved in history/.

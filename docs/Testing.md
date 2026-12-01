@@ -1,0 +1,6 @@
+# Validation
+User reported 164/164 tests passing for 5.2f.2. No new code/tests in 5.2g.0; no local execution claimed. Tests cover simulator expectations, not proof of game fidelity. Run Release build/test and all benchmarks as in README. Test classes: State, Combat, Decision, Event, GeneralEffect, IroncladBasic, IroncladDynamic, IroncladManipulation, Power, ComplexPower, AutoPlay, Replay, FinalIronclad.
+
+5.2g.1: regression tests for each KnownIssues P0 item; update old expectations intentionally. 5.2g.2: test-only validator for pile membership/uniqueness, valid owners/subscribers, no orphan Play at stable boundary, legal action enumeration, clone/copy independence and identical RNG trajectories. Seeded random legal action sequences with bounded steps, reproducible seeds and failure traces. Clone at pending decision and nested effect boundaries, compare observable state and future actions. Exercise terminal and buffer growth. Do not put validator in hot release path.
+
+5.2g.3: repeat baselines on same machine, warmed buffers, compare allocation and latency, profile actual hot paths. Benchmark reset CopyFrom included in action cases; Clone is expected to allocate. Microbenchmarks are not complete combat/search throughput. Record environment and raw output when available.

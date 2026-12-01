@@ -1,0 +1,4 @@
+# Benchmark history
+See BenchmarkHistory.csv for recovered user-reported means and allocations, normalized to ns. Missing measurements are omitted, not zero. Historical values reconstructed from available conversation summaries and original docs; raw reports and complete error/SD/environment metadata not available for all phases. Windows, .NET SDK 10 / runtime 8.0.34, AVX2 reported previously; exact CPU/OS and per-run settings not recovered. Preserve raw reports in future. No new measurements in 5.2g.0.
+
+Latest 5.2f.2: Clone 20/40/80 653.7/771.3/1011.5 ns, 2920/3840/5680 B; CopyFrom 218.6/282.1/389.1 ns; Simulation 401.4 ns; Event 705 ns; AreaMultiHit 745.7 ns; NestedEventChain 1090.3 ns; ReplayAttack 1044 ns; AutoPlayReshuffle 2638 ns. All measured non-Clone cases 0 B. Broad slowdown versus 5.2f.1 may include environmental effects; no causal profiling yet. See archived original history for provenance.
