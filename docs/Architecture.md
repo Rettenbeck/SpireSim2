@@ -13,3 +13,5 @@ Static EventDefinition bindings; flat subscriber IDs + offsets. Register initial
 
 ## RNG and future search
 DeckRng, EnemyRng, EffectRng copied by value; PCG32 is simulator RNG, not game RNG. Search must sample unknown draw order and random outcomes while preserving known information, avoid strategy fusion and hidden-order leakage. Keep search policy separate; reuse CopyFrom buffers, branch at legal decisions. No search implementation yet.
+
+Sequential selection continuation is queued before exhaust reactions (5.2g.2b); reactions resolve before the next selection is derived.

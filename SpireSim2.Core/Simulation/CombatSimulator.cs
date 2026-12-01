@@ -53,8 +53,9 @@ public sealed class CombatSimulator
             var pd=s.PendingDecision;
             s.PendingDecision=default;
             if(action.Type==ActionType.SelectCard) {
-                if(pd.Upgrade)s.SetUpgraded(action.CardId,true); else if(pd.DestinationPile==PileType.Exhaust)ExhaustCard(s,action.CardId); else s.MoveCard(action.CardId,pd.DestinationPile);
+                // Queue the continuation first: exhaust reactions must finish before the next selection.
                 if(pd.Remaining>1)s.PushEffect(new(EffectType.MoveSelectedCards,pd.SourceEntityId,-1,pd.Remaining-1,CardSelection.Encode(pd.SourcePile,pd.DestinationPile,pd.Optional)));
+                if(pd.Upgrade)s.SetUpgraded(action.CardId,true); else if(pd.DestinationPile==PileType.Exhaust)ExhaustCard(s,action.CardId); else s.MoveCard(action.CardId,pd.DestinationPile);
             }
             return;
         }
