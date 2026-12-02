@@ -23,4 +23,6 @@ Original chronological README and mechanics preserved in history/.
 
 5.2g.1 validation fix: user reported 172/174 passing on Windows; CrueltyDamage expected 189 instead of 190 (floor(6 * 1.75) = 10), and HowlReturnsToDiscard ignored the initial exhaust counted by CreateCard/MoveCard after StartCombat. Corrected both tests; Howl checks unchanged combat exhaust count across both turns. No production code changes. Corrected candidate subsequently validated by user; 20 benchmark cases recorded.
 
-| 5.2g.2b | Sequential exhaust continuation ordering fix; five audit cases | Pending (192 expected) |
+| 5.2g.2b | Sequential exhaust continuation ordering fix; five audit cases | User validated 192/192; 20 benchmarks |
+
+| 5.2g.2c | Fatal Thorns before outcome; attack flag; dynamic overrides; execution marker copy; 11 audit cases | Pending (203 expected) |

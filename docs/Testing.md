@@ -11,4 +11,7 @@ User reported 164/164 tests passing for 5.2f.2. No new code/tests in 5.2g.0; no 
 13 new cases (187 total, user validated): eight fixed PCG seeds, up to 100 legal actions each; pending replay branching; stepwise nested exhaust reactions; growth/tombstones/shrinking CopyFrom; victory and defeat cleanup. CombatStateAudit checks public state, legal enumeration vs IsLegal and prefix contract, ordered piles/subscriptions/effects, all defined sparse attributes, creature/card/owned data and three RNG streams without advancing them. Tests compare sibling state after mutation and reuse destinations. Random failure includes seed and action trace. No production changes; user subsequently reported all 187 passing. Structural checks do not certify game timing. Run full Release suite; benchmark rerun optional for test-only phase.
 
 ## 5.2g.2b
-Five new cases in EffectOrderAuditTests: mandatory/optional sequential exhaust with draw reaction and clone; new listener exclusion; Cascade sequential finalization; Replay dead target with untargeted block. 192 expected, not executed here. Rerun full Release tests and benchmarks.
+Five new cases in EffectOrderAuditTests: mandatory/optional sequential exhaust with draw reaction and clone; new listener exclusion; Cascade sequential finalization; Replay dead target with untargeted block. User validated 192/192 and supplied all 20 benchmarks.
+
+## 5.2g.2c
+Eleven new cases in CrossMechanicAuditTests; 203 expected, no SDK here. Fatal retaliation victory/defeat/block and non-last enemy; synthetic damage then block; dynamic overrides; Unmovable replay; PenNib/Juggling replay; Juggernaut and Thorns; Pillage/Hellraiser. Synthetic card tests order only, not Fisticuffs formula. Run full Release tests and benchmarks.

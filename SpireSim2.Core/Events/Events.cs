@@ -1,8 +1,8 @@
 namespace SpireSim2.Core;
 
-public enum EventType : byte { CalculateVulnerableBonus, CalculateDamage, CalculateBlock, CalculateEnergyCost, CalculateBlockReset, CalculateCardExhaust, AfterDamageApplied, AfterCardPlayed, OnTurnStart, OnTurnEnd, AfterFirstDraw, AfterCardExhausted, AfterHpLost, AfterBlockGained, AfterVulnerableApplied, AfterCardDrawn, Count }
+public enum EventType : byte { CalculateVulnerableBonus, CalculateDamage, CalculateBlock, CalculateEnergyCost, CalculateBlockReset, CalculateCardExhaust, CalculateFatalRetaliation, AfterDamageApplied, AfterCardPlayed, OnTurnStart, OnTurnEnd, AfterFirstDraw, AfterCardExhausted, AfterHpLost, AfterBlockGained, AfterVulnerableApplied, AfterCardDrawn, Count }
 public struct CalculationContext { public int SourceId, TargetId, CardId, Value; public CardType CardType; public bool ConsumeBlockCharge; }
-public readonly record struct CombatEvent(EventType Type,int SourceId,int TargetId,int CardId,int Value);
+public readonly record struct CombatEvent(EventType Type,int SourceId,int TargetId,int CardId,int Value,bool IsAttack=false);
 public delegate void CalculationHandler(CombatState state,int listener,ref CalculationContext context);
 public delegate void ReactionHandler(CombatSimulator simulator,CombatState state,int listener,CombatEvent context);
 public sealed class EventBinding

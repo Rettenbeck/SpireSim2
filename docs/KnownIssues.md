@@ -1,15 +1,15 @@
 # Known issues and open assumptions
-## P0 — 5.2g.2b validation pending
-- 5.2g.1-fix1 validated by user: 174/174 and 20 benchmark cases. 5.2g.2a validated 187/187; 5.2g.2b requires local test/benchmark validation.
-- Unmovable assumptions: zero gain does not consume; mid-turn additional stacks increase quota; replay is a separate execution. Evil Eye split applies Dexterity to each gain (not independently game-confirmed). Rage excluded explicitly. Nested execution and clone audit pending.
+## P0 — 5.2g.2c validation pending
+- 5.2g.1-fix1 validated by user: 174/174 and 20 benchmark cases. 5.2g.2a validated 187/187; 5.2g.2b validated 192/192 and 20 benchmarks; 5.2g.2c pending.
+- Unmovable assumptions: zero gain does not consume; mid-turn additional stacks increase quota; replay is a separate execution. Evil Eye split applies Dexterity to each gain (not independently game-confirmed). Rage excluded explicitly. Replay tested in candidate; nested execution audit remains incomplete.
 - NextFreeAttack on free autoplay remains unconfirmed; current consumption retained. X and star payment rules confirmed. Additional cost/replay interactions require validation.
 - Character pools use player DefinitionId; 0 Ironclad, unregistered character returns empty (no generation). Regent pool not available. Workbook name sets audited, no live-game validation.
-- Flame Barrier shares Thorns handler; generic damage-event vs attack distinction remains a later audit (e.g. Juggernaut). Colossus expiry ordering still subject to TurnStart audit.
+- Flame Barrier shares Thorns handler; attack flag now excludes raw damage (e.g. Juggernaut); exact non-attack game semantics not independently confirmed. Colossus expiry ordering still subject to TurnStart audit.
 
 ## P1 — 5.2g.2 correctness audit
-- Terminal cleanup drops pending reactions/played events; Feed only special synchronous fatal, minion exclusions unknown.
-- TurnStart subscriber snapshot before draw may miss newly added powers. Selection continuation ordering corrected in 5.2g.2b; pending validation. Audit nested events and Cascade finalizers, replay dead-target non-target effects, PenNib/Juggling timing.
-- Dynamic damage/block absolute overrides inconsistent; targetless preview uses hardcoded specialized IDs. Pillage pre-draw inspection may diverge under nested autoplay.
+- Terminal cleanup still drops pending reactions/played events except synchronous Feed and fatal Thorns; general reaction timing, multiple retaliation sources and minion exclusions unknown.
+- TurnStart subscriber snapshot before draw may miss newly added powers. Selection continuation ordering corrected and validated in 5.2g.2b. Audit nested events and Cascade finalizers, replay dead-target non-target effects, PenNib/Juggling timing.
+- Dynamic absolute overrides now applied at resolution; targetless preview still uses hardcoded specialized IDs. Pillage/Hellraiser simple nested draw tested in candidate; more complex cases remain.
 - ExhaustBatch/Stoke snapshot IDs; reactions moving/deleting queued cards need tests. Direct creation in combat requires RegisterEntity. Status/Curse playability type-level only.
 - Enemy AI fixed attack; enemy/pet powers, Artifact, generic debuffs, full relic/potion coverage, atomic multiselect/random offers not implemented. Hologram and non-Ironclad prototype cards not live verified. Havoc empty draw, Brand no selectable card, exact rounding and temporary strength timing open.
 - Search hidden information, known order preservation, sampling and strategy fusion unresolved; search project empty.

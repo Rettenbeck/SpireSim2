@@ -33,3 +33,8 @@ User-confirmed means explicitly clarified by user in project discussion; only Ca
 | Generation | Uniform individual Common/Uncommon/Rare cards of player's character; no Basic/Ancient/token/multiplayer | Pool audit and new tests needed |
 
 Test-area names are navigation aids, not claims that every listed nuance has a regression test.
+
+## User game experiments (2026-12-01; exact patch not supplied)
+- Iron Wave grants block before damage. Fisticuffs deals damage then grants block based on damage; fatal last-enemy hit grants no block, and its later block cannot absorb retaliation from that hit.
+- Thorns still retaliates on fatal attack; simultaneous fatal retaliation kills player and ends run without victory reward. Defeat takes precedence. General reaction boundary beyond Thorns not yet verified.
+- Bombardment can be drawn and exhausted by Tyranny or Toasty Mittens at turn start and auto-play that same turn start. Internal event phases and ordering of newly activated powers remain unknown. User reports interaction order changed in a patch.

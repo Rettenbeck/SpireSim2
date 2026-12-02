@@ -12,3 +12,5 @@ Baseline 5.2g.2a: user reported 187/187, no benchmark rerun because test-only. P
 
 ## Validation
 Five additional test cases; 192 expected. No SDK available, no build/tests/benchmarks executed. Production change limited to reordering two statements in BeginAction. No new persistent fields, allocations or effect types. Rerun Release tests and benchmarks before 5.2g.2c.
+
+Follow-up: user validated 192/192 and 20 benchmarks. Subsequent game experiments on fatal Thorns and Fisticuffs, and Bombardment turn-start observation, are in VerifiedRules.md and CrossMechanicAudit.md.

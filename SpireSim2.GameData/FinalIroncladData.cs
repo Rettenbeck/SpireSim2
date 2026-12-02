@@ -41,7 +41,7 @@ public static class FinalIroncladData {
     public static EventDefinition[] Events()=>new EventDefinition[] {
         new(EntityType.Buff,(int)BuffId.Colossus,new EventBinding(EventType.CalculateDamage,Colossus),new EventBinding(EventType.OnTurnStart,Expire)),
         new(EntityType.Buff,(int)BuffId.Cruelty,new EventBinding(EventType.CalculateVulnerableBonus,Cruelty)),
-        new(EntityType.Buff,(int)BuffId.FlameBarrier,new EventBinding(EventType.AfterDamageApplied,EventData.Thorns),new EventBinding(EventType.OnTurnStart,Expire)),
+        new(EntityType.Buff,(int)BuffId.FlameBarrier,new EventBinding(EventType.AfterDamageApplied,EventData.Thorns),new EventBinding(EventType.CalculateFatalRetaliation,EventData.FatalThorns),new EventBinding(EventType.OnTurnStart,Expire)),
         new(EntityType.Buff,(int)BuffId.Unmovable,new EventBinding(EventType.CalculateBlock,Unmovable)),
         new(EntityType.Card,(int)CardId.DrumOfBattle,new EventBinding(EventType.AfterCardExhausted,Drum)),
         new(EntityType.Card,(int)CardId.HowlFromBeyond,new EventBinding(EventType.OnTurnEnd,Howl))
