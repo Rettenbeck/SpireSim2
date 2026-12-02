@@ -6,9 +6,10 @@
 - 5.2g.1: rule corrections validated (174/174, all 20 benchmarks reported).
 - 5.2g.2a: test-only state validator, seeded trajectories, copy/branch and growth tests (completed, user-reported 187/187).
 - 5.2g.2b: effect stack/event audit validated (192/192 and 20 benchmarks); selection fix and five cases; unresolved game timing documented.
-- 5.2g.2c: cross-mechanic candidate: fatal Thorns, dynamic overrides, interaction tests (203 expected; validation pending).
-- 5.2g.3: profiling and targeted optimization; compare baseline.
-- 5.3: Regent, obtain current reference data first, incremental card batches. Other characters, enemies/relics/potions as scope evolves.
-- 6: search/lookahead, hidden information sampling, evaluation and search benchmarks. Exact algorithm not finalized.
+- 5.2g.2c: cross-mechanic audit validated (203/203 and 20 benchmarks).
+- 5.2g.3a: performance analysis, 42 new benchmark cases; validation pending.
+- 5.2g.3b: optional targeted optimization only if measurements justify it.
+- 6 (proposed before Regent): search architecture, deterministic baseline, hidden information sampling, evaluation and search benchmarks. Exact algorithm not finalized.
+- 5.3: Regent after first search milestone, obtain current reference data first. Other characters, enemies/relics/potions as scope evolves.
 
 No deadline or guarantee of full game fidelity. Keep phases independently testable.

@@ -25,4 +25,6 @@ Original chronological README and mechanics preserved in history/.
 
 | 5.2g.2b | Sequential exhaust continuation ordering fix; five audit cases | User validated 192/192; 20 benchmarks |
 
-| 5.2g.2c | Fatal Thorns before outcome; attack flag; dynamic overrides; execution marker copy; 11 audit cases | Pending (203 expected) |
+| 5.2g.2c | Fatal Thorns before outcome; attack flag; dynamic overrides; execution marker copy; 11 audit cases | User validated 203/203; 20 benchmarks |
+
+| 5.2g.3a | Benchmark-only analysis suite and revised proposed roadmap | 203 inherited; build and 42 new benchmark cases pending |

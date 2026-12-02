@@ -14,4 +14,7 @@ User reported 164/164 tests passing for 5.2f.2. No new code/tests in 5.2g.0; no 
 Five new cases in EffectOrderAuditTests: mandatory/optional sequential exhaust with draw reaction and clone; new listener exclusion; Cascade sequential finalization; Replay dead target with untargeted block. User validated 192/192 and supplied all 20 benchmarks.
 
 ## 5.2g.2c
-Eleven new cases in CrossMechanicAuditTests; 203 expected, no SDK here. Fatal retaliation victory/defeat/block and non-last enemy; synthetic damage then block; dynamic overrides; Unmovable replay; PenNib/Juggling replay; Juggernaut and Thorns; Pillage/Hellraiser. Synthetic card tests order only, not Fisticuffs formula. Run full Release tests and benchmarks.
+Eleven new cases in CrossMechanicAuditTests; 203/203 user validated. Fatal retaliation victory/defeat/block and non-last enemy; synthetic damage then block; dynamic overrides; Unmovable replay; PenNib/Juggling replay; Juggernaut and Thorns; Pillage/Hellraiser. Synthetic card tests order only, not Fisticuffs formula. Run full Release tests and benchmarks.
+
+## 5.2g.3a
+Benchmark-only changes; 203 tests unchanged. 42 new cases, 62 total. Run Release tests and benchmark filters in PerformanceAnalysis.md.

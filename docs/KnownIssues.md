@@ -1,6 +1,6 @@
 # Known issues and open assumptions
-## P0 — 5.2g.2c validation pending
-- 5.2g.1-fix1 validated by user: 174/174 and 20 benchmark cases. 5.2g.2a validated 187/187; 5.2g.2b validated 192/192 and 20 benchmarks; 5.2g.2c pending.
+## P0 — current validation and assumptions
+- 5.2g.1-fix1 validated by user: 174/174 and 20 benchmark cases. 5.2g.2a validated 187/187; 5.2g.2b validated 192/192 and 20 benchmarks; 5.2g.2c validated 203/203; 5.2g.3a benchmark build pending.
 - Unmovable assumptions: zero gain does not consume; mid-turn additional stacks increase quota; replay is a separate execution. Evil Eye split applies Dexterity to each gain (not independently game-confirmed). Rage excluded explicitly. Replay tested in candidate; nested execution audit remains incomplete.
 - NextFreeAttack on free autoplay remains unconfirmed; current consumption retained. X and star payment rules confirmed. Additional cost/replay interactions require validation.
 - Character pools use player DefinitionId; 0 Ironclad, unregistered character returns empty (no generation). Regent pool not available. Workbook name sets audited, no live-game validation.
@@ -18,3 +18,5 @@
 Regular simulation 323.6 ns (5.2e.1) to 401.4 ns (5.2f.2); cause not profiled. Broad latest slowdown may include measurement environment. Compare same machine/build and profile before optimizing. All measured non-Clone paths 0 B after warmup, not guarantee for buffer growth or arbitrary states.
 
 5.2g.2a validator checks public logical state, not private buffer capacities or completeness of event registration against definitions. Pending reaction snapshots may legally reference deleted listeners; do not require all effect IDs to be alive. Terminal structural cleanup tests do not certify terminal reaction semantics. Seeded decks are bounded samples, not exhaustive card coverage.
+
+5.2g.3a: AreaMultiHit +53.5% and SimulationRun +23.6% vs 2b; cause not isolated. See PerformanceAnalysis.md.
