@@ -1,6 +1,6 @@
 # Architecture
 ## Projects
-Core: state, definitions, effects, events, decisions, RNG and simulator. GameData: static card/buff/relic definitions and specialized handlers. Search: placeholder, future search policy. Tests: xUnit. Benchmarks: BenchmarkDotNet. Console: example scenario. All target .NET 8.
+Core: state, definitions, effects, events, decisions, RNG and simulator. GameData: static card/buff/relic definitions and specialized handlers. Search: deterministic reference DFS and terminal evaluation. Tests: xUnit. Benchmarks: BenchmarkDotNet. Console: example scenario. All target .NET 8.
 
 ## State and ownership
 CombatState holds monotonic Entity indices, tombstones, typed creature/card/owned buffers, parallel Attributes, piles, player counters, three PCG32 streams, outcome, effect stack, pending decision and subscriptions. Entity stores Type, DataIndex, DefinitionId, OwnerId. CreatureState shares HP/strength/block/weak/vulnerable; PlayerState holds energy/stars/dexterity and attack/exhaust/HP-loss counters. CardState stores pile and upgrade only. OwnedState stores Amount. Pile None is valid for removed powers. DeleteEntity cascades owned children and unregisters; typed slots retained. Draw top last, ordered removal, centralized MoveCard. Attributes linear small arrays, ref Get/GetOrAdd; absolute overrides vs additive BonusDamage. CopyFrom copies active ranges and deep-copies attributes, reuses capacity. Clone allocates new state then CopyFrom. Never hold refs across mutations. No state-owned static definitions.
@@ -12,7 +12,7 @@ GameData immutable normal/upgraded definitions, builder and static specialized h
 Static EventDefinition bindings; flat subscriber IDs + offsets. Register initial entities at StartCombat, register newly created entities via simulator helpers or RegisterEntity. Calculation handlers synchronous and pure; reaction handlers snapshot IDs into stack in reverse order, skip deleted listeners, new listeners excluded from already emitted event. Nested reactions resolve before older queued reactions. Raw MoveCard does not emit reactions; use ExhaustCard for gameplay exhaust. Buff stacking Unique/Additive/Independent, owner + definition lookup. Raw CreateOwned bypasses stacking. See current source for exact timing and KnownIssues for gaps.
 
 ## RNG and future search
-DeckRng, EnemyRng, EffectRng copied by value; PCG32 is simulator RNG, not game RNG. Search must sample unknown draw order and random outcomes while preserving known information, avoid strategy fusion and hidden-order leakage. Keep search policy separate; reuse CopyFrom buffers, branch at legal decisions. No search implementation yet.
+DeckRng, EnemyRng, EffectRng copied by value; PCG32 is simulator RNG, not game RNG. Search must sample unknown draw order and random outcomes while preserving known information, avoid strategy fusion and hidden-order leakage. Keep search policy separate; reuse CopyFrom buffers, branch at legal decisions. 6.1a implements perfect-information DFS only; see SearchDesign.md.
 
 Sequential selection continuation is queued before exhaust reactions (5.2g.2b); reactions resolve before the next selection is derived.
 

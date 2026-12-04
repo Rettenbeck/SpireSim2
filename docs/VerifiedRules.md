@@ -23,14 +23,14 @@ User-confirmed means explicitly clarified by user in project discussion; only Ca
 | Free X | Current energy/stars, no payment; normal cost modifiers cannot change X | ReplayTests; new regression needed |
 | NextFreeAttack | X attacks consume charge even when paying X; only energy discounted, not stars (user confirmation 2026-12-01) | FinalIroncladTests |
 | Forced unplayable | No effect, discard | FinalIroncladTests |
-| Cruelty | Add 25/50 percentage points to standard 50% Vulnerable bonus; three normal => 225% total damage | Existing test needs correction |
-| Unmovable | First N eligible card executions doubled, passive/potion/Rage excluded; one charge doubles both Evil Eye gains (user confirmation 2026-12-01) | Existing test needs expansion |
+| Cruelty | Add 25/50 percentage points to standard 50% Vulnerable bonus; three normal => 225% total damage | FinalIroncladTests |
+| Unmovable | First N eligible card executions doubled, passive/potion/Rage excluded; one charge doubles both Evil Eye gains (user confirmation 2026-12-01) | FinalIroncladTests; CrossMechanicAuditTests |
 | Colossus | One turn | FinalIroncladTests |
 | Flame Barrier | Temporary Thorns, fully blocked attacks trigger | FinalIroncladTests |
-| Howl | From Exhaust to Discard after autoplay, no inherent exhaust | Existing test needs correction |
+| Howl | From Exhaust to Discard after autoplay, no inherent exhaust | FinalIroncladTests |
 | Feed | Fatal increases max and current HP, including last enemy | FinalIroncladTests |
 | Stoke | Snapshot exhaust hand, resolve reactions before generation | FinalIroncladTests |
-| Generation | Uniform individual Common/Uncommon/Rare cards of player's character; no Basic/Ancient/token/multiplayer | Pool audit and new tests needed |
+| Generation | Uniform individual Common/Uncommon/Rare cards of player's character; no Basic/Ancient/token/multiplayer | Pool audit; FinalIroncladTests |
 
 Test-area names are navigation aids, not claims that every listed nuance has a regression test.
 

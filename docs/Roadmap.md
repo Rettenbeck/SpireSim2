@@ -1,15 +1,14 @@
 # Roadmap
-- 1–4: state, basic simulation, interruptible decisions, events (completed).
-- 5.1: general card mechanics (completed).
-- 5.2a–f.2: Ironclad definitions (85/85 singleplayer, 164 tests passed; fidelity gaps remain).
-- 5.2g.0: documentation-only handoff (completed).
-- 5.2g.1: rule corrections validated (174/174, all 20 benchmarks reported).
-- 5.2g.2a: test-only state validator, seeded trajectories, copy/branch and growth tests (completed, user-reported 187/187).
-- 5.2g.2b: effect stack/event audit validated (192/192 and 20 benchmarks); selection fix and five cases; unresolved game timing documented.
-- 5.2g.2c: cross-mechanic audit validated (203/203 and 20 benchmarks).
-- 5.2g.3a: performance analysis, 42 new benchmark cases; user validated 203 tests and all 62 cases.
-- 5.2g.3b: targeted enemy index and damage path optimization candidate; validation pending.
-- 6 (proposed before Regent): search architecture, deterministic baseline, hidden information sampling, evaluation and search benchmarks. Exact algorithm not finalized.
-- 5.3: Regent after first search milestone, obtain current reference data first. Other characters, enemies/relics/potions as scope evolves.
+Completed through 5.2g.3b: state, simulation, decisions, events, Ironclad, handoff, correctness audits and targeted optimization. See Changelog for history. Both 3b variants validated by user (205 tests each).
 
-No deadline or guarantee of full game fidelity. Keep phases independently testable.
+- 6.0: search concept agreed.
+- 6.1a: deterministic reference DFS, terminal evaluator, limits, tests and benchmarks (candidate, validation pending).
+- 6.1b: uniform random rollouts, separate search RNG, safety limits and benchmarks.
+- 6.1c: deterministic UCT MCTS, robust child, reusable working state, compare with DFS.
+- 6.2a: observation model, sampling unknown information and leakage tests.
+- 6.2b: PIMC comparison baseline (known strategy-fusion limitation).
+- 6.2c: information-based MCTS with shared statistics across sampled worlds.
+- 6.3a: exact state keys and transpositions; measure before semantic normalization.
+- 6.3b: quality/performance, rollout variants, alternative algorithms and profiling.
+- 5.3: Regent after first search milestone; obtain current reference data first.
+- Long-term possibilities: FutureExtensions.md. No commitment to implement speculative features.

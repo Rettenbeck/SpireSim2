@@ -30,3 +30,6 @@ Original chronological README and mechanics preserved in history/.
 | 5.2g.3a | Benchmark-only analysis suite and revised proposed roadmap | 203/203; all 62 benchmark cases reported |
 
 | 5.2g.3b | Ordered enemy index; single-pass override and cold fatal helper | 205 expected; pending |
+
+## 6.1a
+User validated both 3b variants (205 tests each). Archive 62 full and 20 index-only cases. Add reference DFS, HP evaluator, console demo, six tests and two benchmarks. Core unchanged. Candidate not executed by author. Consolidate current handoff and roadmap; record future extensions.

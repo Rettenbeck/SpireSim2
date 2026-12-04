@@ -1,5 +1,5 @@
-# SpireSim2 — 5.2g.3b
-Data-oriented .NET 8 / C# 12 combat simulator for Slay the Spire 2, intended for fast lookahead. Ironclad: 85/85 singleplayer reference entries defined (normal/upgraded); five multiplayer entries deferred. User validated 203/203 tests and 62 benchmark cases in 5.2g.3a. Targeted optimization candidate; 205 tests expected, validation pending. Game fidelity is not complete.
+# SpireSim2 — 6.1a
+Data-oriented .NET 8 / C# 12 combat simulator for Slay the Spire 2, intended for fast lookahead. Ironclad: 85/85 singleplayer reference entries defined (normal/upgraded); five multiplayer entries deferred. User validated 205/205 tests in both 5.2g.3b variants. 6.1a candidate: 211 expected, validation pending. Game fidelity is not complete.
 
 Start with [AGENTS.md](AGENTS.md) and [PROJECT_STATE.md](PROJECT_STATE.md). See [architecture](docs/Architecture.md), [decisions](docs/DesignDecisions.md), [mechanics](docs/Mechanics.md), [verified rules](docs/VerifiedRules.md), [known issues](docs/KnownIssues.md), [coverage](docs/IroncladCoverage.md), [testing](docs/Testing.md), [benchmarks](docs/BenchmarkHistory.md), [roadmap](docs/Roadmap.md) and [changelog](docs/Changelog.md). Historical documents in docs/history are archival, not current instructions.
 
@@ -10,4 +10,7 @@ dotnet test SpireSim2.sln -c Release
 dotnet run --project SpireSim2.Console -c Release
 dotnet run --project SpireSim2.Benchmarks -c Release -- --filter "*"
 ```
-NuGet restore required. The reference workbook is in references/; its descriptions are summaries for v0.111.1, not a live game specification. Search is not implemented. Do not equate passing tests with game verification.
+NuGet restore required. The reference workbook is in references/; its descriptions are summaries for v0.111.1, not a live game specification. Perfect-information reference DFS is implemented; not a fair live-game solver. See [SearchDesign](docs/SearchDesign.md). Do not equate passing tests with game verification.
+
+Reference example: `dotnet run --project SpireSim2.Console -c Release -- --search`
+Search benchmarks: `dotnet run --project SpireSim2.Benchmarks -c Release -- --filter "*SearchBenchmarks*"`
