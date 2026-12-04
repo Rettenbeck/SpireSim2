@@ -8,3 +8,5 @@ Latest validated baseline 5.2g.1-fix1 (user report, 2026-12-01): all 20 cases in
 Latest validated baseline 5.2g.2b (2026-12-01): 20 cases; raw seven reports in history/5.2g.2b, normalized CSV in history/BenchmarkResults-5.2g.2b.csv. Simulation 349.8 ns; all non-Clone cases 0 B. User reports variable laptop power (battery vs AC) and concurrent light tasks in historical measurements. ComplexStateClone SD 124.53 ns; CopyModifiedCard SD 11.44 ns. No causal inference; repeat baseline and candidate on AC, same power mode, idle machine, preferably adjacent runs.
 
 Latest validated baseline 5.2g.2c (2026-12-02): 20 cases, raw reports in history/5.2g.2c, normalized CSV in history/BenchmarkResults-5.2g.2c.csv. Simulation 432.4 ns, AreaMultiHit 1099 ns; all allocations unchanged. See PerformanceAnalysis.md.
+
+5.2g.3a validated 2026-12-04: 62 cases, raw reports and normalized CSV in history. AreaMultiHit 1092 ns; SimulationRun 460.9 ns; Tombstone LegalActions 560.6 to 10535.1 ns; trajectory 5283/15534 ns. No new allocations.

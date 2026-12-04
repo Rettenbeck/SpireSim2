@@ -1,5 +1,5 @@
-# SpireSim2 — 5.2g.3a
-Data-oriented .NET 8 / C# 12 combat simulator for Slay the Spire 2, intended for fast lookahead. Ironclad: 85/85 singleplayer reference entries defined (normal/upgraded); five multiplayer entries deferred. User validated 203/203 tests in 5.2g.2c. This benchmark-only candidate adds 42 benchmark cases; build and measurements pending. Game fidelity is not complete.
+# SpireSim2 — 5.2g.3b
+Data-oriented .NET 8 / C# 12 combat simulator for Slay the Spire 2, intended for fast lookahead. Ironclad: 85/85 singleplayer reference entries defined (normal/upgraded); five multiplayer entries deferred. User validated 203/203 tests and 62 benchmark cases in 5.2g.3a. Targeted optimization candidate; 205 tests expected, validation pending. Game fidelity is not complete.
 
 Start with [AGENTS.md](AGENTS.md) and [PROJECT_STATE.md](PROJECT_STATE.md). See [architecture](docs/Architecture.md), [decisions](docs/DesignDecisions.md), [mechanics](docs/Mechanics.md), [verified rules](docs/VerifiedRules.md), [known issues](docs/KnownIssues.md), [coverage](docs/IroncladCoverage.md), [testing](docs/Testing.md), [benchmarks](docs/BenchmarkHistory.md), [roadmap](docs/Roadmap.md) and [changelog](docs/Changelog.md). Historical documents in docs/history are archival, not current instructions.
 

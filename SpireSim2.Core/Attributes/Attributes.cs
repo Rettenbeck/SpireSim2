@@ -9,7 +9,8 @@ public struct Attributes
     public int Count { get; private set; }
     private int Find(AttributeType type) { for (int i=0;i<Count;i++) if(items![i].Type==type) return i; return -1; }
     public bool Exists(AttributeType type) => Find(type)>=0;
-    public int GetOrDefault(AttributeType type) { int i=Find(type); return i<0?0:items![i].Value; }
+    public int GetOrDefault(AttributeType type) => GetOrDefault(type,0);
+    public int GetOrDefault(AttributeType type,int fallback) { int i=Find(type); return i<0?fallback:items![i].Value; }
     public ref int Get(AttributeType type) { int i=Find(type); if(i<0) throw new KeyNotFoundException(); return ref items![i].Value; }
     public ref int GetOrAdd(AttributeType type) {
         if(type==AttributeType.None) throw new ArgumentException(nameof(type));

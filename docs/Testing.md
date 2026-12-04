@@ -18,3 +18,5 @@ Eleven new cases in CrossMechanicAuditTests; 203/203 user validated. Fatal retal
 
 ## 5.2g.3a
 Benchmark-only changes; 203 tests unchanged. 42 new cases, 62 total. Run Release tests and benchmark filters in PerformanceAnalysis.md.
+
+3b: two enemy-index tests (growth/deletion/copy and zero-HP legal target order); audit independently compares index to full scan. Expected 205 tests, not run by author.

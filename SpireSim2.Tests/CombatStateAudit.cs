@@ -42,6 +42,7 @@ internal static class CombatStateAudit
                 Assert.True(seen.Add(id), $"Duplicate card {id}");
             }
         }
+        Assert.Equal(Enumerable.Range(0,s.EntityCount).Where(i=>s.IsAlive(i)&&s.GetEntity(i).Type==EntityType.Enemy).ToArray(),s.EnemyIds.ToArray());
         var slots = new HashSet<(EntityType, int)>();
         for (int id = 0; id < s.EntityCount; id++)
         {
@@ -86,6 +87,7 @@ internal static class CombatStateAudit
     internal static void Equal(CombatState a, CombatState b)
     {
         Assert.Equal(a.EntityCount, b.EntityCount);
+        Assert.Equal(a.EnemyIds.ToArray(),b.EnemyIds.ToArray());
         Assert.Equal(a.PlayerId, b.PlayerId);
         Assert.Equal(a.Player, b.Player);
         Assert.Equal(a.Turn, b.Turn);

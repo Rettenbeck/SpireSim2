@@ -41,7 +41,7 @@ public sealed class CombatSimulator
         int n=0; Write(destination,ref n,new(ActionType.EndTurn));
         foreach(int id in s.Pile(PileType.Hand)) { var d=Definition(s,id); if(!Affordable(s,id,d)) continue;
             if(d.Targeting!=TargetingType.Enemy) Write(destination,ref n,new(ActionType.PlayCard,id));
-            else for(int i=0;i<s.EntityCount;i++) if(IsEnemy(s,i)) Write(destination,ref n,new(ActionType.PlayCard,id,i)); }
+            else foreach(int i in s.EnemyIds) if(s.Creature(i).Hp>0) Write(destination,ref n,new(ActionType.PlayCard,id,i)); }
         return n;
     }
     private static void Write(Span<CombatAction> dest,ref int n,CombatAction action) { if(n<dest.Length)dest[n]=action; n++; }
@@ -110,12 +110,12 @@ public sealed class CombatSimulator
             case EffectType.DamageRepeat:
                 if(e.SecondaryValue>0) { if(e.SecondaryValue>1)s.PushEffect(e with {SecondaryValue=e.SecondaryValue-1}); s.PushEffect(e with {Type=EffectType.DealDamage,SecondaryValue=0}); } break;
             case EffectType.DealDamage:
-                if(e.TargetId==-2) { for(int i=s.EntityCount-1;i>=0;i--)if(IsEnemy(s,i))s.PushEffect(e with {TargetId=i}); break; }
+                if(e.TargetId==-2) { for(int k=s.EnemyIds.Length-1;k>=0;k--)if(s.Creature(s.EnemyIds[k]).Hp>0)s.PushEffect(e with {TargetId=s.EnemyIds[k]}); break; }
                 if(e.TargetId==-3) { int target=RandomEnemy(s); if(target>=0)s.PushEffect(e with {TargetId=target}); break; }
                 if(s.IsAlive(e.SourceId)&&s.IsAlive(e.TargetId)) Damage(s,s.GetEntity(e.SourceId).Type==EntityType.Card?s.PlayerId:e.SourceId,e.TargetId,e.Value,s.GetEntity(e.SourceId).Type==EntityType.Card?e.SourceId:-1); break;
             case EffectType.GainBlock: if(s.IsAlive(s.PlayerId))GainBlock(s,s.PlayerId,CardOverride(s,e.SourceId,AttributeType.BlockValue,e.Value),e.SourceId); break;
             case EffectType.ApplyVulnerable: case EffectType.ApplyWeak:
-                if(e.TargetId==-2) { for(int i=s.EntityCount-1;i>=0;i--)if(IsEnemy(s,i))s.PushEffect(e with {TargetId=i}); break; }
+                if(e.TargetId==-2) { for(int k=s.EnemyIds.Length-1;k>=0;k--)if(s.Creature(s.EnemyIds[k]).Hp>0)s.PushEffect(e with {TargetId=s.EnemyIds[k]}); break; }
                 int debuffTarget=e.TargetId==-3?RandomEnemy(s):e.TargetId;
                 if(IsEnemy(s,debuffTarget)) { if(e.Type==EffectType.ApplyWeak)s.Creature(debuffTarget).Weak+=Math.Max(0,e.Value); else if(e.Value>0) { s.Creature(debuffTarget).Vulnerable+=e.Value; Emit(s,new(EventType.AfterVulnerableApplied,s.PlayerId,debuffTarget,e.SourceId,e.Value)); } } break;
             case EffectType.DoubleVulnerable:
@@ -188,7 +188,7 @@ public sealed class CombatSimulator
             case EffectType.FinishCardPlay: if(s.IsAlive(e.SourceId)&&s.Card(e.SourceId).Pile==PileType.Play) { if(Definition(s,e.SourceId).Type==CardType.Power) { s.MoveCard(e.SourceId,PileType.None); Emit(s,new(EventType.AfterCardPlayed,s.PlayerId,-1,e.SourceId,e.SecondaryValue)); break; } if(e.Value==0) s.MoveCard(e.SourceId,PileType.Discard); Emit(s,new(EventType.AfterCardPlayed,s.PlayerId,-1,e.SourceId,e.SecondaryValue)); if(e.Value!=0)ExhaustCard(s,e.SourceId); } break;
             case EffectType.BeginPlayerTurn: s.Turn++; s.IsPlayerTurn=true; s.Attributes(s.PlayerId).Remove(AttributeType.NoDraw); s.Attributes(s.PlayerId).Remove(AttributeType.FirstBlockUsed); s.Attributes(s.PlayerId).Remove(AttributeType.NextFreeAttack); for(int j=0;j<s.EntityCount;j++)if(s.IsAlive(j)&&s.GetEntity(j).Type==EntityType.Card)s.Attributes(j).Remove(AttributeType.TemporaryFree); s.Attributes(s.PlayerId).Remove(AttributeType.NextAttackReplay); s.Player.AttacksPlayedThisTurn=0; s.Player.CardsExhaustedThisTurn=0; s.Player.HpLossEventsThisTurn=0; s.Player.Energy=3; ResetBlock(s,s.PlayerId); int innateDrawn=s.Turn==1?DrawInnate(s):0; if(s.Turn==1)s.PushEffect(new(EffectType.FirstDrawEvent,s.PlayerId,-1,0)); Emit(s,new(EventType.OnTurnStart,s.PlayerId,-1,-1,0)); Draw(s,Math.Max(0,5-innateDrawn)); break;
             case EffectType.EndPlayerTurn: s.PushEffect(new(EffectType.FinishPlayerTurn,s.PlayerId,-1,0)); Emit(s,new(EventType.OnTurnEnd,s.PlayerId,-1,-1,0)); break;
-            case EffectType.FinishPlayerTurn: s.IsPlayerTurn=false; for(int i=0;i<s.Pile(PileType.Hand).Length;) { int card=s.Pile(PileType.Hand)[i]; if(Definition(s,card).Retain)i++; else s.MoveCard(card,PileType.Discard); } ExpireStrength(s,s.PlayerId); Tick(ref s.Creature(s.PlayerId)); s.PushEffect(new(EffectType.BeginPlayerTurn,s.PlayerId,-1,0)); for(int i=s.EntityCount-1;i>=0;i--)if(IsEnemy(s,i)) { s.PushEffect(new(EffectType.FinishEnemyTurn,i,-1,0)); s.PushEffect(new(EffectType.EnemyTurn,i,s.PlayerId,0)); } break;
+            case EffectType.FinishPlayerTurn: s.IsPlayerTurn=false; for(int i=0;i<s.Pile(PileType.Hand).Length;) { int card=s.Pile(PileType.Hand)[i]; if(Definition(s,card).Retain)i++; else s.MoveCard(card,PileType.Discard); } ExpireStrength(s,s.PlayerId); Tick(ref s.Creature(s.PlayerId)); s.PushEffect(new(EffectType.BeginPlayerTurn,s.PlayerId,-1,0)); for(int k=s.EnemyIds.Length-1;k>=0;k--)if(s.Creature(s.EnemyIds[k]).Hp>0) { int i=s.EnemyIds[k]; s.PushEffect(new(EffectType.FinishEnemyTurn,i,-1,0)); s.PushEffect(new(EffectType.EnemyTurn,i,s.PlayerId,0)); } break;
             case EffectType.EnemyTurn: if(IsEnemy(s,e.SourceId)) { ResetBlock(s,e.SourceId); Damage(s,e.SourceId,s.PlayerId,data.Enemy(s.GetEntity(e.SourceId).DefinitionId).AttackDamage); } break;
             case EffectType.FinishEnemyTurn: if(IsEnemy(s,e.SourceId)) { ExpireStrength(s,e.SourceId); Tick(ref s.Creature(e.SourceId)); Emit(s,new(EventType.OnTurnEnd,e.SourceId,-1,-1,0)); } break;
             case EffectType.FirstDrawEvent: Emit(s,new(EventType.AfterFirstDraw,s.PlayerId,-1,-1,0)); break;
@@ -199,19 +199,23 @@ public sealed class CombatSimulator
         }
         UpdateOutcome(s); return true;
     }
-    private static int RandomEnemy(CombatState s) { int count=0; for(int i=0;i<s.EntityCount;i++)if(IsEnemy(s,i))count++; if(count==0)return -1; int pick=s.EffectRng.NextInt(count); for(int i=0;i<s.EntityCount;i++)if(IsEnemy(s,i)&&pick--==0)return i; return -1; }
+    private static int RandomEnemy(CombatState s) { int count=0; foreach(int i in s.EnemyIds)if(s.Creature(i).Hp>0)count++; if(count==0)return -1; int pick=s.EffectRng.NextInt(count); foreach(int i in s.EnemyIds)if(s.Creature(i).Hp>0&&pick--==0)return i; return -1; }
     private int DrawInnate(CombatState s) { int count=0; for(int i=s.Pile(PileType.Draw).Length-1;i>=0&&s.Pile(PileType.Hand).Length<10;i--) { int card=s.Pile(PileType.Draw)[i]; if(Definition(s,card).Innate) { s.MoveCard(card,PileType.Hand); count++; } } return count; }
     private static void Tick(ref CreatureState c) { c.Weak=Math.Max(0,c.Weak-1); c.Vulnerable=Math.Max(0,c.Vulnerable-1); }
     private static void Draw(CombatState s,int count) { if(s.Attributes(s.PlayerId).Exists(AttributeType.NoDraw))return; if(s.Subscribers(EventType.AfterCardDrawn).Length>0) { if(count>0)s.PushEffect(new(EffectType.DrawOne,s.PlayerId,-1,count)); return; }  for(int i=0;i<count&&s.Pile(PileType.Hand).Length<10;i++) { if(s.Pile(PileType.Draw).Length==0) { if(s.Pile(PileType.Discard).Length==0)break; while(s.Pile(PileType.Discard).Length>0)s.MoveCard(s.Pile(PileType.Discard)[^1],PileType.Draw); s.ShuffleDrawPile(); } s.DrawTop(); } }
     public static int CalculateDamage(in CreatureState source,in CreatureState target,int baseDamage) { long value=Math.Max(0L,(long)baseDamage+source.Strength); long numerator=value*(source.Weak>0?3:4)*(target.Vulnerable>0?3:2); return (int)Math.Min(int.MaxValue,numerator/8); }
-    private static int CardOverride(CombatState s,int id,AttributeType type,int value)=>s.IsAlive(id)&&s.GetEntity(id).Type==EntityType.Card&&s.Attributes(id).Exists(type)?s.Attributes(id).Get(type):value;
+    private static int CardOverride(CombatState s,int id,AttributeType type,int value)=>s.IsAlive(id)&&s.GetEntity(id).Type==EntityType.Card?s.Attributes(id).GetOrDefault(type,value):value;
     private void Damage(CombatState s,int source,int target,int amount,int card=-1,bool reactive=false,bool emitDamageEvent=false) {
         bool attack=!reactive&&(card<0||Definition(s,card).Type==CardType.Attack);
         int damage=reactive?Math.Max(0,amount):DamageValue(s,source,target,card,CardOverride(s,card,AttributeType.AttackDamage,amount));
         int loss; bool fatal;
         { ref var c=ref s.Creature(target); int absorbed=Math.Min(Math.Max(0,c.Block),damage); c.Block-=absorbed; loss=Math.Min(c.Hp,damage-absorbed); c.Hp-=loss; fatal=c.Hp==0; }
         if(target==s.PlayerId&&loss>0)RecordHpLoss(s,source,card,loss);
-        if(fatal&&target!=s.PlayerId) {
+        if(fatal&&target!=s.PlayerId) ResolveFatalDamage(s,source,target,card,attack);
+        if(!reactive||emitDamageEvent)Emit(s,new(EventType.AfterDamageApplied,source,target,card,loss,attack));
+    }
+    [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.NoInlining)]
+    private void ResolveFatalDamage(CombatState s,int source,int target,int card,bool attack) {
             if(card>=0) { int bonus=s.Attributes(card).GetOrDefault(AttributeType.FatalMaxHp); if(bonus>0) { s.Creature(s.PlayerId).MaxHp+=bonus; s.Creature(s.PlayerId).Hp+=bonus; } }
             // Resolve confirmed fatal retaliation before deleting the owner and checking outcome.
             // This is deliberately not a general drain of queued reactions.
@@ -221,8 +225,6 @@ public sealed class CombatSimulator
                 if(retaliation.Value>0)Damage(s,target,source,retaliation.Value,-1,true);
             }
             s.DeleteEntity(target);
-        }
-        if(!reactive||emitDamageEvent)Emit(s,new(EventType.AfterDamageApplied,source,target,card,loss,attack));
     }
     private static void RecordHpLoss(CombatState s,int source,int card,int loss) { s.Player.HpLossEventsThisTurn++; s.Player.HpLossEventsThisCombat++; Emit(s,new(EventType.AfterHpLost,source,s.PlayerId,card,loss)); }
     private void ResetBlock(CombatState s,int owner) { int block=s.Creature(owner).Block; var ctx=new CalculationContext{SourceId=owner,TargetId=owner,CardId=-1,Value=block}; Calculate(s,EventType.CalculateBlockReset,ref ctx); s.Creature(owner).Block-=Math.Clamp(ctx.Value,0,block); }
@@ -264,6 +266,6 @@ public sealed class CombatSimulator
     public void Enqueue(CombatState s,EffectInstance effect)=>s.PushEffect(effect);
     private void Calculate(CombatState s,EventType type,ref CalculationContext ctx) { foreach(int id in s.Subscribers(type))if(s.IsAlive(id)) { var handler=data.EventDefinition(s.GetEntity(id))?.Find(type)?.Calculation; if(handler!=null)handler(s,id,ref ctx); } }
     private static void Emit(CombatState s,CombatEvent evt) { var ids=s.Subscribers(evt.Type); for(int i=ids.Length-1;i>=0;i--)s.PushEffect(new(EffectType.InvokeEventHandler,ids[i],-1,0,0,evt)); }
-    private void UpdateOutcome(CombatState s) { if(!s.IsAlive(s.PlayerId)||s.Creature(s.PlayerId).Hp<=0)s.Outcome=CombatOutcome.Defeat; else { for(int i=0;i<s.EntityCount;i++)if(IsEnemy(s,i))return; s.Outcome=CombatOutcome.Victory; } // Terminal states have no pending effects or cards in play.
+    private void UpdateOutcome(CombatState s) { if(!s.IsAlive(s.PlayerId)||s.Creature(s.PlayerId).Hp<=0)s.Outcome=CombatOutcome.Defeat; else { foreach(int i in s.EnemyIds)if(s.Creature(i).Hp>0)return; s.Outcome=CombatOutcome.Victory; } // Terminal states have no pending effects or cards in play.
         while(s.Pile(PileType.Play).Length>0) { int id=s.Pile(PileType.Play)[^1]; bool exhaust=false; foreach(var e in s.Effects)if((e.Type==EffectType.FinishCardPlay||e.Type==EffectType.FinalizeReservedCard)&&e.SourceId==id)exhaust=e.Value!=0; s.MoveCard(id,Definition(s,id).Type==CardType.Power?PileType.None:exhaust?PileType.Exhaust:PileType.Discard); } s.ClearEffects(); s.PendingDecision=default; }
 }

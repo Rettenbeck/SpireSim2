@@ -1,6 +1,6 @@
 # Known issues and open assumptions
 ## P0 — current validation and assumptions
-- 5.2g.1-fix1 validated by user: 174/174 and 20 benchmark cases. 5.2g.2a validated 187/187; 5.2g.2b validated 192/192 and 20 benchmarks; 5.2g.2c validated 203/203; 5.2g.3a benchmark build pending.
+- 5.2g.1-fix1 validated by user: 174/174 and 20 benchmark cases. 5.2g.2a validated 187/187; 5.2g.2b validated 192/192 and 20 benchmarks; 5.2g.2c validated 203/203; 5.2g.3a validated 203/203 and 62 benchmarks; 3b pending.
 - Unmovable assumptions: zero gain does not consume; mid-turn additional stacks increase quota; replay is a separate execution. Evil Eye split applies Dexterity to each gain (not independently game-confirmed). Rage excluded explicitly. Replay tested in candidate; nested execution audit remains incomplete.
 - NextFreeAttack on free autoplay remains unconfirmed; current consumption retained. X and star payment rules confirmed. Additional cost/replay interactions require validation.
 - Character pools use player DefinitionId; 0 Ironclad, unregistered character returns empty (no generation). Regent pool not available. Workbook name sets audited, no live-game validation.

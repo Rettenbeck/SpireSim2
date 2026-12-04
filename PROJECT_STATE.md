@@ -1,11 +1,11 @@
-# Handoff — 5.2g.3a (2026-12-02)
-Performance analysis candidate; benchmark-only changes, build/tests not executed (no dotnet SDK). Last validated tests: 5.2g.2c, user-reported 203/203. Performance baseline 5.2g.2c: 20 benchmark cases. 85/85 Ironclad singleplayer definitions; five multiplayer deferred. Reference v0.111.1. Search placeholder; enemy AI simplified.
+# Handoff — 5.2g.3b (2026-12-04)
+Targeted optimization candidate; build/tests not executed (no dotnet SDK). Last validated: 5.2g.3a, user-reported 203/203 and 62 benchmark cases. Expected 205 tests. 85/85 Ironclad singleplayer definitions; five multiplayer deferred. Reference v0.111.1. Search placeholder; enemy AI simplified.
 
 Read AGENTS.md, docs/Architecture.md, docs/VerifiedRules.md and docs/KnownIssues.md. 5.2g.1 changes: additive Vulnerable stage, Unmovable per execution with persistent card marker and turn counter, separate Evil Eye gains, Howl normal finalization, shared Thorns handler, Colossus source filter, character-keyed generation pools. X payment unchanged; user confirmed X attacks consume NextFreeAttack and stars are not discounted. Pool audit: 80 eligible cards, 34 attacks, exact name sets match workbook. Character key uses player DefinitionId (0 Ironclad); unregistered pools empty. No Regent data invented.
 
-Next: run 5.2g.3a benchmarks and compare 5.2g.2b/2c on the same machine; optional targeted optimization only if justified. Open assumptions: zero block does not consume, additional stacks increase available quota, replay counts as separate execution, free autoplay consumes NextFreeAttack (existing behavior). See KnownIssues. No profiling changes.
+Next: validate index-only and combined 3b against 3a; then phase 6.0 search before Regent. Open assumptions: zero block does not consume, additional stacks increase available quota, replay counts as separate execution, free autoplay consumes NextFreeAttack (existing behavior). See KnownIssues. No causal profiling yet.
 
-Latest baseline ns: CopyFrom 20/40/80 207.0/272.8/379.8; Simulation 432.4; Event 714.4; AreaMultiHit 1099; ReplayAttack 1088; AutoPlayReshuffle 2631. All non-Clone measured cases 0 B. See CSV. Next 5.2g.3a analysis, optional 3b, then 6 search before 5.3 Regent (proposed revised sequence).
+Latest baseline ns: CopyFrom 20/40/80 207.0/272.8/379.8; Simulation 432.4; Event 714.4; AreaMultiHit 1099; ReplayAttack 1088; AutoPlayReshuffle 2631. All non-Clone measured cases 0 B. See CSV. Historical 2c baseline; latest 3a baseline in docs/history. Search before Regent.
 
 
 5.2g.1 validation fix: user reported 172/174 passing on Windows; CrueltyDamage expected 189 instead of 190 (floor(6 * 1.75) = 10), and HowlReturnsToDiscard ignored the initial exhaust counted by CreateCard/MoveCard after StartCombat. Corrected both tests; Howl checks unchanged combat exhaust count across both turns. No production code changes. Corrected candidate subsequently validated by user: 174/174 and all 20 benchmark cases.
@@ -17,3 +17,5 @@ Latest baseline ns: CopyFrom 20/40/80 207.0/272.8/379.8; Simulation 432.4; Event
 5.2g.2c: fatal attack retaliation before deletion/outcome, attack flag for Thorns, absolute overrides at damage/block resolution, remove execution-only marker on card copy. Eleven new test cases, user validated 203/203. See CrossMechanicAudit.md. General terminal and TurnStart timing still open.
 
 5.2g.3a: four new benchmark classes, 42 new cases (62 total); no production or test source changes. See PerformanceAnalysis.md. Search before Regent is proposed; exact search algorithm remains open.
+
+5.2g.3a validated: 203 tests and 62 cases. 3b adds ordered enemy index, two tests, single-pass override lookup and cold fatal helper. See TargetedOptimization.md.

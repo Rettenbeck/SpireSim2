@@ -5,6 +5,9 @@ public sealed class CombatState
     public const int InvalidEntityId=-1;
     private readonly Buffer<Entity> entities=new();
     private readonly Buffer<CreatureState> creatures=new();
+    private readonly Buffer<int> enemyIds=new();
+    // Ordered by creation ID; includes existing enemies even if HP was externally set to zero.
+    public ReadOnlySpan<int> EnemyIds=>enemyIds.Span;
     private readonly Buffer<CardState> cards=new();
     private readonly Buffer<OwnedState>[] owned=Enumerable.Range(0,10).Select(_=>new Buffer<OwnedState>()).ToArray();
     private readonly Buffer<int>[] piles=Enumerable.Range(0,6).Select(_=>new Buffer<int>()).ToArray();
@@ -38,7 +41,7 @@ public sealed class CombatState
     public int CreateCreature(EntityType type,int definition,int hp) {
         if(type is not (EntityType.Player or EntityType.Enemy or EntityType.Pet)) throw new ArgumentException(nameof(type));
         if(hp<=0 || (type==EntityType.Player && PlayerId!=InvalidEntityId)) throw new ArgumentException("Invalid creature");
-        int id=Add(type,creatures.Add(new CreatureState{Hp=hp,MaxHp=hp}),definition,InvalidEntityId); if(type==EntityType.Player) { PlayerId=id; Player=default; } return id;
+        int id=Add(type,creatures.Add(new CreatureState{Hp=hp,MaxHp=hp}),definition,InvalidEntityId); if(type==EntityType.Player) { PlayerId=id; Player=default; } else if(type==EntityType.Enemy)enemyIds.Add(id); return id;
     }
     public int CreateCard(int definition,PileType pile=PileType.None,bool upgraded=false) {
         ValidatePile(pile); int id=Add(EntityType.Card,cards.Add(new CardState{Upgraded=upgraded}),definition,InvalidEntityId); MoveCard(id,pile); return id;
@@ -67,13 +70,14 @@ public sealed class CombatState
     public void DeleteEntity(int id) {
         var e=GetEntity(id); for(int i=0;i<entities.Count;i++) if(IsAlive(i)&&entities.Items[i].OwnerId==id) DeleteEntity(i);
         if(e.Type==EntityType.Card)MoveCard(id,PileType.None);
+        if(e.Type==EntityType.Enemy)enemyIds.RemoveAt(enemyIds.Span.IndexOf(id));
         if(id==PlayerId) { PlayerId=InvalidEntityId; Player=default; }
         subscriptions.Remove(id); entities.Items[id]=default; attributes[id].Clear();
     }
     public CombatState Clone() { var result=new CombatState(); result.CopyFrom(this); return result; }
     public void CopyFrom(CombatState source) {
         ArgumentNullException.ThrowIfNull(source); if(ReferenceEquals(this,source))return;
-        entities.CopyFrom(source.entities); creatures.CopyFrom(source.creatures); cards.CopyFrom(source.cards);
+        entities.CopyFrom(source.entities); creatures.CopyFrom(source.creatures); enemyIds.CopyFrom(source.enemyIds); cards.CopyFrom(source.cards);
         for(int i=0;i<owned.Length;i++)owned[i].CopyFrom(source.owned[i]);
         for(int i=0;i<piles.Length;i++)piles[i].CopyFrom(source.piles[i]);
         if(attributes.Length<source.EntityCount)Array.Resize(ref attributes,source.EntityCount);

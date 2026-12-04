@@ -27,4 +27,6 @@ Original chronological README and mechanics preserved in history/.
 
 | 5.2g.2c | Fatal Thorns before outcome; attack flag; dynamic overrides; execution marker copy; 11 audit cases | User validated 203/203; 20 benchmarks |
 
-| 5.2g.3a | Benchmark-only analysis suite and revised proposed roadmap | 203 inherited; build and 42 new benchmark cases pending |
+| 5.2g.3a | Benchmark-only analysis suite and revised proposed roadmap | 203/203; all 62 benchmark cases reported |
+
+| 5.2g.3b | Ordered enemy index; single-pass override and cold fatal helper | 205 expected; pending |
