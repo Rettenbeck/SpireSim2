@@ -1,6 +1,34 @@
 using SpireSim2.Core;
 using SpireSim2.GameData;
 using SpireSim2.Search;
+if(args.Contains("--mcts")) {
+    var engine = new CombatSimulator(StarterData.Create()); var root = new CombatState(42);
+    root.CreateCreature(EntityType.Player, 0, 1); root.CreateCreature(EntityType.Enemy, 0, 12);
+    engine.StartCombat(root);
+    root.CreateCard((int)CardId.Strike, PileType.Hand); root.CreateCard((int)CardId.Strike, PileType.Hand);
+    root.CreateCard((int)CardId.Defend, PileType.Hand);
+    var eval = new HpEvaluator(); var dfs = new DepthFirstSearch(engine);
+    var legal = new CombatAction[32]; int count = engine.GetLegalActions(root, legal);
+    var values = new Dictionary<CombatAction, double>();
+    for (int i = 0; i < count; i++) {
+        var child = root.Clone(); engine.ApplyAction(child, legal[i]);
+        var exact = dfs.Search(new(child, new(16), eval));
+        if (exact.Status != SearchStatus.Optimal) throw new InvalidOperationException("Reference not proven");
+        values.Add(legal[i], exact.Fitness!.Value);
+        System.Console.WriteLine($"Exact: {legal[i]}, fitness={exact.Fitness}");
+    }
+    double optimum = values.Values.Max(); var search = new MonteCarloTreeSearch(engine);
+    foreach (int budget in new[] { 10, 100, 600, 3000 }) {
+        int optimal = 0, missing = 0; double regret = 0;
+        for (ulong seed = 0; seed < 16; seed++) {
+            var r = search.Search(new(root, new(budget), eval, seed));
+            if (r.Recommendation is not CombatAction a) { missing++; continue; }
+            double loss = optimum - values[a]; regret += loss; if (loss == 0) optimal++;
+        }
+        System.Console.WriteLine($"Quality: budget={budget}, optimal={optimal}/16, missing={missing}, meanRegret={(missing == 16 ? double.NaN : regret / (16-missing))}");
+    }
+    return;
+}
 if(args.Contains("--search")) {
     var engine=new CombatSimulator(StarterData.Create()); var root=new CombatState(42);
     root.CreateCreature(EntityType.Player,0,1); int enemy=root.CreateCreature(EntityType.Enemy,0,6);

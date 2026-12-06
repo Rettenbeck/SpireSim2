@@ -28,3 +28,8 @@ Six DFS tests: known optimum and root preservation/replay, action budget, depth 
 
 ## 6.1b
 Five new facts: independent uniform selection and root audit, zero limit/cancellation, terminal root normalization, pending selection and buffer growth/reuse, multi-action manual replay across seeds. 216 expected; not run by author. Run full Release suite and RolloutBenchmarks; preserve Rollout: setup lines.
+
+6.1b user validated 216/216, both rollout benchmarks, no measured allocation.
+
+## 6.1c
+Six new facts: unique optimum/accounting, exact multi-action comparison across seeds, deterministic statistics, cutoff without reward, budget/cancellation/terminal root, pending selection and wide action buffer. 222 expected; not run by author. Run full Release tests, console --mcts, and MctsBenchmarks (four cases). Preserve Exact:, Quality:, MCTS: and MCTS root: lines.

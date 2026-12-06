@@ -1,0 +1,3 @@
+User reported 216/216 tests passed.
+Rollout: enemies=1, samples=256, actions=5009, turns=1505, wins=256, losses=0, incomplete=0, fitnessSum=201,88749999999996, hpSum=16151
+Rollout: enemies=3, samples=256, actions=5033, turns=1273, wins=0, losses=256, incomplete=0, fitnessSum=-256, hpSum=0

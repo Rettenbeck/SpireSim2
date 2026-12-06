@@ -15,4 +15,7 @@ Latest validated baseline 5.2g.2c (2026-12-02): 20 cases, raw reports in history
 Raw reports and normalized CSVs in history for both variants (62 full, 20 index-only). Full AreaMultiHit 879 ns, SimulationRun 381.6 ns, LegalActions 142.9 ns at 2000 entities; trajectories 4.917/14.648 us vs index-only 4.764/14.085 us. Full provisionally selected; revisit with actual search. 6.1a adds two search cases (validated below).
 
 ## 6.1a (validated)
-Raw report and setup statistics in history/6.1a; normalized CSV in history/BenchmarkResults-6.1a.csv. Depth 2/4: 10.06/54.02 us, 17/93 actions, 592/581 ns per action, 5.28/10.33 KB allocated. CSV byte values approximate conversions of rounded BDN KB (1024 bytes). OS build 26300.9974 differs from previous engine runs. Small deterministic workload, not general search throughput. 6.1b adds two unmeasured rollout cases.
+Raw report and setup statistics in history/6.1a; normalized CSV in history/BenchmarkResults-6.1a.csv. Depth 2/4: 10.06/54.02 us, 17/93 actions, 592/581 ns per action, 5.28/10.33 KB allocated. CSV byte values approximate conversions of rounded BDN KB (1024 bytes). OS build 26300.9974 differs from previous engine runs. Small deterministic workload, not general search throughput. 6.1b adds two rollout cases (validated below).
+
+## 6.1b
+Raw HTML and setup statistics in history/6.1b; normalized CSV in history/BenchmarkResults-6.1b.csv. Per rollout: 10.27/11.25 us, 0 B measured, 5009/5033 actions across 256 samples each (525/572 ns per action). Wins 256/0, no incomplete samples. Three-enemy solvability unknown. 6.1c adds four unmeasured MCTS cases.

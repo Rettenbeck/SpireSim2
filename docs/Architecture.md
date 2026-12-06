@@ -19,3 +19,5 @@ Sequential selection continuation is queued before exhaust reactions (5.2g.2b); 
 3b: EnemyIds is an ordered index of existing enemy entities, not a cached HP predicate. Creation appends, deletion removes in order, CopyFrom copies independently. Consumers still check HP > 0 where previously required. Never hold the span across structural mutation.
 
 6.1b: RandomRollout is a Search-only reusable workspace with caller-owned action RNG, explicit terminal/incomplete results and no retained root reference. See SearchDesign.
+
+6.1c: MonteCarloTreeSearch owns a per-call indexed value-node tree and two reusable simulation workspaces (replay and rollout). Separate MCTS result semantics from DFS. Fixed world, no hidden-information fairness claim. See SearchDesign.

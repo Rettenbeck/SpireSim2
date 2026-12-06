@@ -38,3 +38,8 @@ User validated both 3b variants (205 tests each). Archive 62 full and 20 index-o
 
 ## 6.1b
 Reusable uniform random rollout workspace, separate action RNG, explicit incomplete results, five tests and two benchmark cases. Core/GameData/DFS unchanged. Candidate not executed by author.
+
+6.1b validated by user: 216/216; archive both rollout measurements and setup statistics.
+
+## 6.1c
+Deterministic UCT, compact indexed nodes, root replay, robust child, explicit incomplete stop, root statistics, six tests, four benchmarks and exact branch quality console experiment. Existing engine and search sources unchanged. Candidate not executed by author.
