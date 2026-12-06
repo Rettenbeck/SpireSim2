@@ -17,3 +17,5 @@ DeckRng, EnemyRng, EffectRng copied by value; PCG32 is simulator RNG, not game R
 Sequential selection continuation is queued before exhaust reactions (5.2g.2b); reactions resolve before the next selection is derived.
 
 3b: EnemyIds is an ordered index of existing enemy entities, not a cached HP predicate. Creation appends, deletion removes in order, CopyFrom copies independently. Consumers still check HP > 0 where previously required. Never hold the span across structural mutation.
+
+6.1b: RandomRollout is a Search-only reusable workspace with caller-owned action RNG, explicit terminal/incomplete results and no retained root reference. See SearchDesign.

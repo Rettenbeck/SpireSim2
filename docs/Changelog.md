@@ -33,3 +33,8 @@ Original chronological README and mechanics preserved in history/.
 
 ## 6.1a
 User validated both 3b variants (205 tests each). Archive 62 full and 20 index-only cases. Add reference DFS, HP evaluator, console demo, six tests and two benchmarks. Core unchanged. Candidate not executed by author. Consolidate current handoff and roadmap; record future extensions.
+
+6.1a user validated 211/211; archive two benchmarks and setup statistics.
+
+## 6.1b
+Reusable uniform random rollout workspace, separate action RNG, explicit incomplete results, five tests and two benchmark cases. Core/GameData/DFS unchanged. Candidate not executed by author.

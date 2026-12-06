@@ -1,0 +1,3 @@
+Group,Method,Parameters,MeanNs,ErrorNs,StdDevNs,AllocatedBytes,Gen0
+SearchBenchmarks,Run,Depth=2,10060,132,117,5406.72,2.5787
+SearchBenchmarks,Run,Depth=4,54020,342,303,10577.92,5.0049

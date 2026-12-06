@@ -22,4 +22,9 @@ Benchmark-only changes; 203 tests unchanged. 42 new cases, 62 total. Run Release
 3b: two enemy-index tests (growth/deletion/copy and zero-HP legal target order); audit independently compares index to full scan. User validated 205/205 in both variants.
 
 ## 6.1a
-Six DFS tests: known optimum and root preservation/replay, action budget, depth cutoff, cancellation, terminal root, deterministic repeat. 211 expected; not run by author. Two SearchBenchmarks cases; preserve Search: setup output.
+Six DFS tests: known optimum and root preservation/replay, action budget, depth cutoff, cancellation, terminal root, deterministic repeat. 211 expected at delivery; subsequently validated below. Two SearchBenchmarks cases; preserve Search: setup output.
+
+6.1a subsequently validated by user: 211/211, console result and both benchmark cases.
+
+## 6.1b
+Five new facts: independent uniform selection and root audit, zero limit/cancellation, terminal root normalization, pending selection and buffer growth/reuse, multi-action manual replay across seeds. 216 expected; not run by author. Run full Release suite and RolloutBenchmarks; preserve Rollout: setup lines.

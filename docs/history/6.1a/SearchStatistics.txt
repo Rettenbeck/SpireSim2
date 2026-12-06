@@ -1,0 +1,5 @@
+User validated 211/211 tests and console example:
+Perfect-information reference: Optimal, fitness=1, nodes=3, actions=2
+CombatAction { Type = PlayCard, CardId = 2, TargetId = 1 }
+Search: depth=2, nodes=18, actions=17, terminals=3, cutoffs=10, status=BestFound, fitness=1
+Search: depth=4, nodes=94, actions=93, terminals=37, cutoffs=27, status=BestFound, fitness=1

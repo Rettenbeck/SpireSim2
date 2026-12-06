@@ -23,3 +23,5 @@ Regular simulation 323.6 ns (5.2e.1) to 401.4 ns (5.2f.2); cause not profiled. B
 
 - Cascade has an early reserved finalizer for terminal cleanup and a later immediate finalizer; older effect normally no-ops outside Play. Potential stale finalizer if same entity re-enters Play is unverified. No change.
 - Tombstone scans remain in CopyCard, deletion and other operations; CopyFrom copies historical slots. Profile actual search before further indexing.
+
+6.1b: incomplete rollouts have no fitness; MCTS cutoff treatment remains to be decided. Uniform random may end turns early and undervalue complex synergies. Hidden worlds are not sampled yet.
