@@ -4,7 +4,8 @@ Completed through 5.2g.3b: state, simulation, decisions, events, Ironclad, hando
 - 6.0: search concept agreed.
 - 6.1a: deterministic reference DFS, terminal evaluator, limits, tests and benchmarks (validated: 211/211).
 - 6.1b: uniform random rollouts, separate search RNG, safety limits and benchmarks (validated: 216/216).
-- 6.1c: deterministic UCT MCTS, robust child, reusable working state, compare with DFS (candidate, validation pending).
+- 6.1c: deterministic UCT MCTS, robust child, reusable working state, compare with DFS (validated: 222/222).
+- 6.1d: full combat policy evaluation, fixed world seed, four scenarios, five budgets (candidate).
 - 6.2a: observation model, sampling unknown information and leakage tests.
 - 6.2b: PIMC comparison baseline (known strategy-fusion limitation).
 - 6.2c: information-based MCTS with shared statistics across sampled worlds.

@@ -18,4 +18,7 @@ Raw reports and normalized CSVs in history for both variants (62 full, 20 index-
 Raw report and setup statistics in history/6.1a; normalized CSV in history/BenchmarkResults-6.1a.csv. Depth 2/4: 10.06/54.02 us, 17/93 actions, 592/581 ns per action, 5.28/10.33 KB allocated. CSV byte values approximate conversions of rounded BDN KB (1024 bytes). OS build 26300.9974 differs from previous engine runs. Small deterministic workload, not general search throughput. 6.1b adds two rollout cases (validated below).
 
 ## 6.1b
-Raw HTML and setup statistics in history/6.1b; normalized CSV in history/BenchmarkResults-6.1b.csv. Per rollout: 10.27/11.25 us, 0 B measured, 5009/5033 actions across 256 samples each (525/572 ns per action). Wins 256/0, no incomplete samples. Three-enemy solvability unknown. 6.1c adds four unmeasured MCTS cases.
+Raw HTML and setup statistics in history/6.1b; normalized CSV in history/BenchmarkResults-6.1b.csv. Per rollout: 10.27/11.25 us, 0 B measured, 5009/5033 actions across 256 samples each (525/572 ns per action). Wins 256/0, no incomplete samples. Three-enemy solvability subsequently demonstrated by MCTS.
+
+## 6.1c validated
+Raw HTML and normalized setup statistics in history/6.1c; CSV in history/BenchmarkResults-6.1c.csv (allocated KB as reported, not exact bytes). 600 iterations: 6.358/7.175 ms; 10000: 105.049/117.244 ms. All completed. Three-enemy search samples include 2/600 and 6/10000 wins, not actual policy win rates. Gen2 collections at 10000; backing array hypothesis unprofiled.

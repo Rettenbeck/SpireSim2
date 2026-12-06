@@ -26,4 +26,4 @@ Regular simulation 323.6 ns (5.2e.1) to 401.4 ns (5.2f.2); cause not profiled. B
 
 6.1b: incomplete rollouts have no fitness; MCTS cutoff treatment remains to be decided. Uniform random may end turns early and undervalue complex synergies. Hidden worlds are not sampled yet.
 
-6.1c: stop on first incomplete trajectory; no fabricated reward, but early termination may bias completed samples. Uniform rollout yielded 0/256 wins in three-enemy benchmark; solvability unknown. MCTS mean is not exact branch value. Tree allocates per call, no memory cap beyond iteration/action limits, no transpositions, no hidden-world sampling. Time limit cooperative. Candidate not yet compiled/tested by author.
+6.1c: stop on first incomplete trajectory; no fabricated reward, but early termination may bias completed samples. Uniform rollout yielded 0/256 wins in three-enemy benchmark; MCTS subsequently found winning trajectories in this fixed world. MCTS mean is not exact branch value. Tree allocates per call, no memory cap beyond iteration/action limits, no transpositions, no hidden-world sampling. Time limit cooperative. 6.1c validated by user; 6.1d evaluation pending.

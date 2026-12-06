@@ -1,0 +1,5 @@
+Group,Method,Parameters,MeanNs,ErrorNs,StdDevNs,AllocatedKB,Gen0,Gen1,Gen2
+MctsBenchmarks,Run,Enemies=1;Iterations=600,6358000,7800,6900,88.74,39.0625,,
+MctsBenchmarks,Run,Enemies=1;Iterations=10000,105049000,318600,282500,2569.12,600,600,600
+MctsBenchmarks,Run,Enemies=3;Iterations=600,7175000,20000,17700,169.79,78.125,7.8125,
+MctsBenchmarks,Run,Enemies=3;Iterations=10000,117244000,291900,227900,2570.21,600,600,600

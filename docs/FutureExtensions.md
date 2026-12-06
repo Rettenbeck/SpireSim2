@@ -4,3 +4,5 @@
 - ML: export definition identity, instance references, entity features/relationships, legal action masks, search statistics and version metadata. Raw IDs are not semantic features. Policy/value models or expert iteration later.
 - Run simulator separate from CombatState: map, encounters, shops, events, rest sites, rewards, persistent deck/resources. Transfer combat results back to RunState; do not copy macro state at each combat node.
 - Multiple search algorithms and evaluators; avoid speculative interfaces beyond immediate requirements. No implementation commitment.
+
+Search optimization candidates: cache terminal rewards, compare selective nonterminal checkpoints vs full states vs root replay; measure terminal visits, nodes and replay actions per iteration at 30k/100k/300k (raise global action budget explicitly). Reuse node storage; profile GC. User prototype ~1s/600 and ~3s/100k, saturation hypothesis unverified; not a controlled speed comparison.

@@ -33,3 +33,7 @@ Five new facts: independent uniform selection and root audit, zero limit/cancell
 
 ## 6.1c
 Six new facts: unique optimum/accounting, exact multi-action comparison across seeds, deterministic statistics, cutoff without reward, budget/cancellation/terminal root, pending selection and wide action buffer. 222 expected; not run by author. Run full Release tests, console --mcts, and MctsBenchmarks (four cases). Preserve Exact:, Quality:, MCTS: and MCTS root: lines.
+
+6.1c validated by user: 222/222.
+## 6.1d
+Two new facts: multi-decision replanning and deterministic replay/root preservation; random baseline equivalence and incomplete action limits. 224 expected. Run Release tests, then --policy --quick and --policy. No new BDN cases.

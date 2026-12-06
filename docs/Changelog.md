@@ -43,3 +43,7 @@ Reusable uniform random rollout workspace, separate action RNG, explicit incompl
 
 ## 6.1c
 Deterministic UCT, compact indexed nodes, root replay, robust child, explicit incomplete stop, root statistics, six tests, four benchmarks and exact branch quality console experiment. Existing engine and search sources unchanged. Candidate not executed by author.
+
+6.1c validated by user: 222/222; archived measurements.
+## 6.1d
+Evaluation-only harness, per-combat invariant CSV, four scenarios and five budgets. Two tests; not executed by author. Existing algorithms unchanged.

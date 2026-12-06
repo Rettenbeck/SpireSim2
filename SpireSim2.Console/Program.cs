@@ -1,6 +1,7 @@
 using SpireSim2.Core;
 using SpireSim2.GameData;
 using SpireSim2.Search;
+if(args.Contains("--policy")) { PolicyExperiment.Run(args); return; }
 if(args.Contains("--mcts")) {
     var engine = new CombatSimulator(StarterData.Create()); var root = new CombatState(42);
     root.CreateCreature(EntityType.Player, 0, 1); root.CreateCreature(EntityType.Enemy, 0, 12);
