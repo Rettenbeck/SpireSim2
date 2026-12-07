@@ -1,6 +1,7 @@
 using SpireSim2.Core;
 using SpireSim2.GameData;
 using SpireSim2.Search;
+if(args.Contains("--diagnostic")) { DiagnosticExperiment.Run(args); return; }
 if(args.Contains("--policy")) { PolicyExperiment.Run(args); return; }
 if(args.Contains("--mcts")) {
     var engine = new CombatSimulator(StarterData.Create()); var root = new CombatState(42);

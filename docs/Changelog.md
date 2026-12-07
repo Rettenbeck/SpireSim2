@@ -47,3 +47,6 @@ Deterministic UCT, compact indexed nodes, root replay, robust child, explicit in
 6.1c validated by user: 222/222; archived measurements.
 ## 6.1d
 Evaluation-only harness, per-combat invariant CSV, four scenarios and five budgets. Two tests; not executed by author. Existing algorithms unchanged.
+
+## 6.1e candidate
+6.1d user validation 224/224; raw original and extended CSV archived. C converges to 30 HP despite observed 41 HP at lower budget; D improves with budget. 100k original extension hit action limits. Add opt-in best-path diagnostics and random ties, retained incumbent experiment, two tests. No SDK validation by author.

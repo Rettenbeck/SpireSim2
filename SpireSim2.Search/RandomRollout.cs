@@ -14,7 +14,7 @@ public sealed class RandomRollout(CombatSimulator simulator)
 
     // rootMaxHp is the original search root's normalization, even when starting at a leaf.
     public RolloutResult Run(CombatState root, ITerminalEvaluator evaluator, int rootMaxHp,
-        ref Pcg32 searchRng, int maxActions = 512, CancellationToken cancellationToken = default)
+        ref Pcg32 searchRng, int maxActions = 512, CancellationToken cancellationToken = default, List<CombatAction>? trace = null)
     {
         if (maxActions < 0 || rootMaxHp <= 0) throw new ArgumentOutOfRangeException();
         if (!root.IsAlive(root.PlayerId)) throw new ArgumentException("Valid player required", nameof(root));
@@ -32,7 +32,9 @@ public sealed class RandomRollout(CombatSimulator simulator)
                 buffer = new CombatAction[count];
                 simulator.GetLegalActions(working, buffer);
             }
-            simulator.ApplyAction(working, buffer[searchRng.NextInt(count)]);
+            var action = buffer[searchRng.NextInt(count)];
+            simulator.ApplyAction(working, action);
+            trace?.Add(action);
             actions++;
         }
         double fitness = evaluator.Evaluate(working, rootMaxHp);
