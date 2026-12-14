@@ -6,3 +6,7 @@
 - Multiple search algorithms and evaluators; avoid speculative interfaces beyond immediate requirements. No implementation commitment.
 
 Search optimization candidates: cache terminal rewards, compare selective nonterminal checkpoints vs full states vs root replay; measure terminal visits, nodes and replay actions per iteration at 30k/100k/300k (raise global action budget explicitly). Reuse node storage; profile GC. User prototype ~1s/600 and ~3s/100k, saturation hypothesis unverified; not a controlled speed comparison.
+
+
+## 6.2b
+Mod adapter may need event-driven knowledge tracking for explicitly placed draw cards; do not infer knowledge from hidden state. Deferred.

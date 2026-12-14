@@ -31,3 +31,7 @@ Regular simulation 323.6 ns (5.2e.1) to 401.4 ns (5.2f.2); cause not profiled. B
 6.1d validated. C fixed world shows suboptimal finite-budget convergence; deterministic first-action ties favor EndTurn. 6.1e diagnoses without changing defaults. PIMC aggregation does not eliminate strategy fusion; compare visits and per-world means empirically.
 
 6.2a observation scope: only unknown draw order and future RNG are modeled. Pending decisions, knowledge updates, hidden card identities/attributes, correlated draw constraints and uncertain enemy intents are not supported. The sanitized snapshot is not a general security boundary; caller must supply legitimate knowledge and independent seeds. No fair live-game policy implemented yet.
+
+
+## 6.2b
+PIMC is susceptible to strategy fusion; unequal completed world budgets can bias visit sums. Mean mode abstains when any action lacks coverage in any requested world. Pending decisions and automatic observation history remain unsupported.

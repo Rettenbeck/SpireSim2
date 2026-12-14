@@ -53,3 +53,7 @@ Evaluation-only harness, per-combat invariant CSV, four scenarios and five budge
 
 6.1e: user validated 226/226; raw diagnostic data archived in history/6.1e.
 6.2a candidate: restricted observation snapshot and independent draw/RNG sampling, five tests (231 expected). No changes to Core or existing search algorithms.
+
+
+## 6.2b
+6.2a validated by user: 231/231. 6.2b candidate: independent PIMC root visit sums and equal-world means, three tests (234 expected).
