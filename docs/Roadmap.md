@@ -8,7 +8,8 @@ Completed through 5.2g.3b: state, simulation, decisions, events, Ironclad, hando
 - 6.1d: full combat policy evaluation, fixed world seed, four scenarios, five budgets (validated: 224/224).
 - 6.1e: deterministic diagnostics, best path capture and replay, random ties and retained incumbent comparison (validated: 226/226).
 - 6.2a: observation model, sampling unknown information and leakage tests (validated: 231/231; normal decisions only; pending decisions remain open).
-- 6.2b: PIMC root aggregation candidate (known strategy-fusion limitation); pending-decision support and full policy comparison still open.
+- 6.2b.1: PIMC root aggregation (validated: 234/234; known strategy-fusion limitation).
+- 6.2b.2: restricted pending selections and full policy comparison candidate (237 expected tests).
 - 6.2c: information-based MCTS with shared statistics across sampled worlds.
 - 6.3a: exact state keys and transpositions; measure before semantic normalization.
 - 6.3b: quality/performance, rollout variants, alternative algorithms and profiling.

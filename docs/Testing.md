@@ -45,3 +45,7 @@ Two new facts: multi-decision replanning and deterministic replay/root preservat
 
 ## 6.2b
 6.2b adds three facts: unique optimum and accounting for both aggregations, hidden-state invariance, missing coverage and cancellation. Expected 234 tests; not executed by author.
+
+
+## 6.2b.2
+6.2b.1 user validated 234/234. 6.2b.2 adds three facts: pending Burning Pact continuation and hidden-order invariance, full policy from pending root, explicit missing recommendation and action cap. 237 expected, not run by author. --pimc --quick before full --pimc; send CSV.

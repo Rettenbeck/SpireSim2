@@ -10,3 +10,7 @@ Search optimization candidates: cache terminal rewards, compare selective nonter
 
 ## 6.2b
 Mod adapter may need event-driven knowledge tracking for explicitly placed draw cards; do not infer knowledge from hidden state. Deferred.
+
+
+## 6.2b.2
+6.2b.2: expand pending continuation audit and knowledge tracking before general mod integration. Compare equal time budgets after initial equal-iteration study.

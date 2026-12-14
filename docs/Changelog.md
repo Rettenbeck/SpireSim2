@@ -57,3 +57,7 @@ Evaluation-only harness, per-combat invariant CSV, four scenarios and five budge
 
 ## 6.2b
 6.2a validated by user: 231/231. 6.2b candidate: independent PIMC root visit sums and equal-world means, three tests (234 expected).
+
+
+## 6.2b.2
+6.2b.2: restricted pending observation support and full PIMC evaluation with paired world/search seeds, random and privileged references; no core changes. 6.2b.1 validated 234/234.

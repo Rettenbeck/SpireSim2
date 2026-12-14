@@ -35,3 +35,7 @@ Regular simulation 323.6 ns (5.2e.1) to 401.4 ns (5.2f.2); cause not profiled. B
 
 ## 6.2b
 PIMC is susceptible to strategy fusion; unequal completed world budgets can bias visit sums. Mean mode abstains when any action lacks coverage in any requested world. Pending decisions and automatic observation history remain unsupported.
+
+
+## 6.2b.2
+Restricted pending support now available for simple visible selections only; other suspended contexts still rejected. No automatic knowledge history. PIMC evaluation is a synthetic experiment, not full live-game support. Eight world seeds and two search seeds are a small paired sample; equal iterations do not imply equal wall time.

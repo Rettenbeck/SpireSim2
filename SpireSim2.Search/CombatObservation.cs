@@ -2,7 +2,7 @@ using SpireSim2.Core;
 
 namespace SpireSim2.Search;
 
-/// <summary>Restricted observation at a normal player decision. All card identities and
+/// <summary>Restricted observation at a supported player decision. All card identities and
 /// attributes are assumed known, but unknown draw positions and future RNG are not.
 /// The caller supplies only genuinely observed positions (zero = bottom).
 /// Not a general observation-history or belief model.</summary>
@@ -22,10 +22,21 @@ public sealed class CombatObservation
     {
         ArgumentNullException.ThrowIfNull(simulator);
         ArgumentNullException.ThrowIfNull(source);
+        bool pending = source.PendingDecision.Type == DecisionType.SelectCard;
         if (source.Outcome != CombatOutcome.Ongoing || source.Turn <= 0 || !source.IsPlayerTurn ||
-            source.EffectCount != 0 || source.PendingDecision.Type != DecisionType.None ||
-            source.Pile(PileType.Play).Length != 0)
-            throw new ArgumentException("Only settled normal player decisions are supported.", nameof(source));
+            (!pending && (source.EffectCount != 0 || source.PendingDecision.Type != DecisionType.None ||
+                source.Pile(PileType.Play).Length != 0)))
+            throw new ArgumentException("Only settled player decisions are supported.", nameof(source));
+        if (pending)
+        {
+            // Restricted continuation audit: simple visible selections, no reserved hidden cards.
+            if (source.PendingDecision.SourcePile is not (PileType.Hand or PileType.Discard or PileType.Exhaust) ||
+                source.Pile(PileType.Play).Length != 1)
+                throw new ArgumentException("Unsupported selection context.", nameof(source));
+            foreach (var effect in source.Effects)
+                if (effect.Type is not (EffectType.DrawCards or EffectType.FinishCardPlay or EffectType.MoveSelectedCards))
+                    throw new ArgumentException("Unsupported suspended continuation.", nameof(source));
+        }
         canonicalDraw = source.Pile(PileType.Draw).ToArray();
         var known = new bool[canonicalDraw.Length];
         if (knownDrawPositions != null)

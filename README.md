@@ -21,3 +21,6 @@ MCTS quality example: `dotnet run --project SpireSim2.Console -c Release -- --mc
 MCTS benchmarks: `dotnet run --project SpireSim2.Benchmarks -c Release -- --filter "*MctsBenchmarks*"` (preserve `MCTS:` and `MCTS root:` setup lines). Perfect information only.
 
 Policy experiment: `dotnet run --project SpireSim2.Console -c Release -- --policy` (640 combats; CSV in working directory). Add `--quick` for 20-combat smoke run.
+
+
+Phase 6.2b.2: `dotnet run --project SpireSim2.Console -c Release -- --pimc --quick` (36 combats), then omit `--quick` for 576 combats and `pimc-results.csv`. 237 expected tests.
