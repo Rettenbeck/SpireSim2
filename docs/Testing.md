@@ -39,3 +39,5 @@ Six new facts: unique optimum/accounting, exact multi-action comparison across s
 Two new facts: multi-decision replanning and deterministic replay/root preservation; random baseline equivalence and incomplete action limits. 224 expected. Run Release tests, then --policy --quick and --policy. No new BDN cases.
 
 6.1e: expected 226 tests. Run console --diagnostic --quick then --diagnostic; collect diagnostic.csv and diagnostic-actions.csv. Replay validation throws on mismatch. Full experiment is substantially longer than 6.1d; eight seeds per combination chosen to limit cost. No new BDN cases.
+
+6.2a adds five observation tests: hidden-order/RNG invariance with same sampling seed, known-position and visible-state preservation, six reachable permutations, snapshot/sample independence, invalid knowledge and unsettled-root rejection. Expected 231 tests; not run by author. Existing 70 benchmark cases unchanged. No statistical uniformity certification or full information-leakage proof.

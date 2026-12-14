@@ -21,3 +21,5 @@ Sequential selection continuation is queued before exhaust reactions (5.2g.2b); 
 6.1b: RandomRollout is a Search-only reusable workspace with caller-owned action RNG, explicit terminal/incomplete results and no retained root reference. See SearchDesign.
 
 6.1c: MonteCarloTreeSearch owns a per-call indexed value-node tree and two reusable simulation workspaces (replay and rollout). Separate MCTS result semantics from DFS. Fixed world, no hidden-information fairness claim. See SearchDesign.
+
+6.2a: Search-only CombatObservation owns a canonicalized private snapshot, exposes known draw positions, unknown membership and legal actions, and produces independent sampled CombatStates. Core unchanged. See SearchDesign for restricted information assumptions and unsupported pending decisions.

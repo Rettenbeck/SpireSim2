@@ -6,8 +6,8 @@ Completed through 5.2g.3b: state, simulation, decisions, events, Ironclad, hando
 - 6.1b: uniform random rollouts, separate search RNG, safety limits and benchmarks (validated: 216/216).
 - 6.1c: deterministic UCT MCTS, robust child, reusable working state, compare with DFS (validated: 222/222).
 - 6.1d: full combat policy evaluation, fixed world seed, four scenarios, five budgets (validated: 224/224).
-- 6.1e: deterministic diagnostics, best path capture and replay, random ties and retained incumbent comparison (candidate).
-- 6.2a: observation model, sampling unknown information and leakage tests.
+- 6.1e: deterministic diagnostics, best path capture and replay, random ties and retained incumbent comparison (validated: 226/226).
+- 6.2a: observation model, sampling unknown information and leakage tests (candidate: normal decisions only; pending decisions remain open).
 - 6.2b: PIMC comparison baseline (known strategy-fusion limitation).
 - 6.2c: information-based MCTS with shared statistics across sampled worlds.
 - 6.3a: exact state keys and transpositions; measure before semantic normalization.

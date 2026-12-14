@@ -50,3 +50,6 @@ Evaluation-only harness, per-combat invariant CSV, four scenarios and five budge
 
 ## 6.1e candidate
 6.1d user validation 224/224; raw original and extended CSV archived. C converges to 30 HP despite observed 41 HP at lower budget; D improves with budget. 100k original extension hit action limits. Add opt-in best-path diagnostics and random ties, retained incumbent experiment, two tests. No SDK validation by author.
+
+6.1e: user validated 226/226; raw diagnostic data archived in history/6.1e.
+6.2a candidate: restricted observation snapshot and independent draw/RNG sampling, five tests (231 expected). No changes to Core or existing search algorithms.
