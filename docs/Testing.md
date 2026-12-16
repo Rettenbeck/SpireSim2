@@ -49,3 +49,5 @@ Two new facts: multi-decision replanning and deterministic replay/root preservat
 
 ## 6.2b.2
 6.2b.1 user validated 234/234. 6.2b.2 adds three facts: pending Burning Pact continuation and hidden-order invariance, full policy from pending root, explicit missing recommendation and action cap. 237 expected, not run by author. --pimc --quick before full --pimc; send CSV.
+
+6.2b.2 user validated 237/237. 6.2c.1 adds six InformationSearchTests (243 expected): hidden key invariance and reveal separation, visible counter/attribute distinction, unique optimum and accounting, hidden-root search invariance, pending root and incomplete/cancelled samples. Run Release suite; no benchmark rerun required yet. Not compiled or run by author.

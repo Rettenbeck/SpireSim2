@@ -23,3 +23,5 @@ Sequential selection continuation is queued before exhaust reactions (5.2g.2b); 
 6.1c: MonteCarloTreeSearch owns a per-call indexed value-node tree and two reusable simulation workspaces (replay and rollout). Separate MCTS result semantics from DFS. Fixed world, no hidden-information fairness claim. See SearchDesign.
 
 6.2a: Search-only CombatObservation owns a canonicalized private snapshot, exposes known draw positions, unknown membership and legal actions, and produces independent sampled CombatStates. Core unchanged. See SearchDesign for restricted information assumptions and unsupported pending decisions.
+
+6.2c.1: Search-only InformationSetMonteCarloTreeSearch uses per-call action edges and observation-keyed outcome dictionaries; no Core changes. See SearchDesign for restricted information and node-count semantics.

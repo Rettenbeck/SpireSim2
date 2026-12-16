@@ -9,8 +9,9 @@ Completed through 5.2g.3b: state, simulation, decisions, events, Ironclad, hando
 - 6.1e: deterministic diagnostics, best path capture and replay, random ties and retained incumbent comparison (validated: 226/226).
 - 6.2a: observation model, sampling unknown information and leakage tests (validated: 231/231; normal decisions only; pending decisions remain open).
 - 6.2b.1: PIMC root aggregation (validated: 234/234; known strategy-fusion limitation).
-- 6.2b.2: restricted pending selections and full policy comparison candidate (237 expected tests).
-- 6.2c: information-based MCTS with shared statistics across sampled worlds.
+- 6.2b.2: restricted pending selections and full policy comparison (validated: 237/237).
+- 6.2c.1: observation-branching root-sampled MCTS (243 expected tests).
+- 6.2c.2: full policy comparison on fresh worlds, 6k/30k budgets and selected PIMC baselines.
 - 6.3a: exact state keys and transpositions; measure before semantic normalization.
 - 6.3b: quality/performance, rollout variants, alternative algorithms and profiling.
 - 5.3: Regent after first search milestone; obtain current reference data first.

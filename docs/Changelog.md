@@ -61,3 +61,5 @@ Evaluation-only harness, per-combat invariant CSV, four scenarios and five budge
 
 ## 6.2b.2
 6.2b.2: restricted pending observation support and full PIMC evaluation with paired world/search seeds, random and privileged references; no core changes. 6.2b.1 validated 234/234.
+
+6.2b.2 validated by user: 237/237. Original and extended PIMC CSVs archived in history/6.2b. 6.2c.1 candidate: observation-branching root-sampled MCTS, exact restricted visible keys, six new tests (243 expected), no existing C# changes.
