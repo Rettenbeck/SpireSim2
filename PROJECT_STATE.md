@@ -1,5 +1,5 @@
-# Handoff — 6.2c.1
-Candidate: observation-branching root-sampled MCTS, 243 expected tests, 70 unchanged benchmark cases. 6.2b.2 validated by user: 237/237; original and extended PIMC CSVs archived in docs/history/6.2b. No SDK available to author. Next: validate 6.2c.1, then 6.2c.2 policy comparison on fresh world seeds. Read SearchDesign for restricted information key and limitations.
+# Handoff — 6.2c.2
+Candidate: full policy comparison of ISMCTS, PIMC and privileged references on fresh worlds. 6.2c.1 validated by user: 243/243. 246 expected tests, 70 unchanged benchmark cases. No SDK available to author. Next: validate and run --information --quick, then --information (D only); optional --all for A–D. See SearchDesign for experiment details and restrictions.
 
 Validated 6.1c (222/222 user tests): deterministic perfect-information UCT MCTS, compact indexed tree, replay from root, reusable rollout workspace, robust child, explicit budgets and root statistics. Six new tests (222 expected), four benchmark cases (70 total), console exact-branch quality experiment. Not compiled or executed by author (SDK unavailable). Core, GameData, DFS, RandomRollout and existing tests unchanged.
 

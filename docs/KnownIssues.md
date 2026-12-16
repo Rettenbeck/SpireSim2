@@ -41,3 +41,5 @@ PIMC is susceptible to strategy fusion; unequal completed world budgets can bias
 Restricted pending support now available for simple visible selections only; other suspended contexts still rejected. No automatic knowledge history. PIMC evaluation is a synthetic experiment, not full live-game support. Eight world seeds and two search seeds are a small paired sample; equal iterations do not imply equal wall time.
 
 6.2c.1: observation keys omit future RNG and draw order, but rely on existing visibility assumptions. No automatic knowledge tracker, intermediate observation trace, or semantic ID normalization. Unsupported pending contexts use random rollout within search. Exact string keys and fresh samples allocate; throughput and memory unmeasured. No analytic strategy-fusion regression yet; current tests cover key separation, hidden-root invariance, deterministic optimum, pending root and cutoffs.
+
+6.2c.2: comparison uses equal requested iterations rather than equal time, no isolated allocation or peak-memory measurements. Fresh seeds reduce tuning bias but only eight actual worlds per scenario. Existing restricted observation assumptions unchanged.

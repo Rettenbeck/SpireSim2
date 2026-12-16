@@ -3,10 +3,14 @@ using SpireSim2.Core;
 
 namespace SpireSim2.Search;
 
-public enum EvaluationMode { Random, PerfectVisits, PerfectIncumbent, Visits, WorldMean }
+public enum EvaluationMode { Random, PerfectVisits, PerfectIncumbent, Visits, WorldMean, InformationVisits, InformationMean }
 public sealed record PimcPolicyResult(PolicyOutcome Outcome, double? Fitness, int Hp, int Actions, int Turns,
     int Searches, int PendingSearches, long WorldsSearched, long CompleteWorlds, long CompletedIterations,
-    long SearchActions, int MissingCoverage, TimeSpan SearchTime, TimeSpan Elapsed);
+    long SearchActions, int MissingCoverage, TimeSpan SearchTime, TimeSpan Elapsed)
+{
+    public int BudgetStops { get; init; }
+    public long InformationNodes { get; init; }
+}
 
 /// <summary>Restricted evaluation harness. PIMC sees only a fresh observation, not the actual world.
 /// No automatic knowledge history; benchmark deck has no known-position effects.</summary>
@@ -21,6 +25,10 @@ public sealed class PimcPolicyEvaluation(CombatSimulator simulator)
         int maxHp = root.Creature(root.PlayerId).MaxHp;
         var state = root.Clone(); var rng = new Pcg32(seed, 17);
         var pimc = new PimcSearch(simulator); var mcts = new MonteCarloTreeSearch(simulator);
+        var information = new InformationSetMonteCarloTreeSearch(simulator);
+        if ((mode is EvaluationMode.InformationVisits or EvaluationMode.InformationMean) && worlds != 1)
+            throw new ArgumentException("Information search uses one shared tree.", nameof(worlds));
+        int budgetStops = 0; long informationNodes = 0;
         var limits = new MctsLimits(iterations, MaxActions: 512L * iterations);
         int actions = 0, searches = 0, pending = 0, missing = 0;
         long sampled = 0, complete = 0, completed = 0, searchActions = 0;
@@ -46,15 +54,30 @@ public sealed class PimcPolicyEvaluation(CombatSimulator simulator)
                     var obs = new CombatObservation(simulator, state);
                     var r = pimc.Search(new(obs, worlds, limits, eval, decisionSeed,
                         mode == EvaluationMode.Visits ? PimcAggregation.Visits : PimcAggregation.WorldMean));
+                    if (r.CompleteWorlds != worlds) budgetStops++;
                     sampled += r.WorldsSearched; complete += r.CompleteWorlds;
                     completed += r.CompletedIterations; searchActions += r.Actions;
                     if (r.RootActions.Any(a => a.SampledWorlds != worlds)) missing++;
+                    chosen = r.Recommendation;
+                }
+                else if (mode is EvaluationMode.InformationVisits or EvaluationMode.InformationMean)
+                {
+                    var obs = new CombatObservation(simulator, state);
+                    var r = information.Search(new(obs, limits, eval, decisionSeed,
+                        RecommendByMean: mode == EvaluationMode.InformationMean));
+                    sampled += r.CompletedIterations + r.IncompleteIterations;
+                    complete += r.CompletedIterations;
+                    completed += r.CompletedIterations; searchActions += r.Actions;
+                    informationNodes += r.Nodes;
+                    if (r.StopReason != MctsStopReason.IterationLimit) budgetStops++;
+                    if (r.RootActions.Any(a => a.Visits == 0)) missing++;
                     chosen = r.Recommendation;
                 }
                 else
                 {
                     var r = mcts.Search(new(state, limits, eval, decisionSeed,
                         CaptureBest: mode == EvaluationMode.PerfectIncumbent, RandomTies: true));
+                    if (r.StopReason != MctsStopReason.IterationLimit) budgetStops++;
                     sampled++; if (r.StopReason == MctsStopReason.IterationLimit) complete++;
                     completed += r.CompletedIterations; searchActions += r.Actions;
                     chosen = r.Recommendation;
@@ -74,6 +97,6 @@ public sealed class PimcPolicyEvaluation(CombatSimulator simulator)
             eval.Evaluate(state, maxHp));
         PimcPolicyResult Finish(PolicyOutcome outcome, double? fitness) => new(outcome, fitness,
             state.Creature(state.PlayerId).Hp, actions, state.Turn-root.Turn, searches, pending,
-            sampled, complete, completed, searchActions, missing, searchTime, clock.Elapsed);
+            sampled, complete, completed, searchActions, missing, searchTime, clock.Elapsed) { BudgetStops = budgetStops, InformationNodes = informationNodes };
     }
 }
