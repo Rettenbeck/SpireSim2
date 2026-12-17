@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang='en'>
+<head>
+<meta charset='utf-8' />
+<title>InformationPrimitiveBenchmarks-20261217-180052</title>
+
+<style type="text/css">
+	table { border-collapse: collapse; display: block; width: 100%; overflow: auto; }
+	td, th { padding: 6px 13px; border: 1px solid #ddd; text-align: right; }
+	tr { background-color: #fff; border-top: 1px solid #ccc; }
+	tr:nth-child(even) { background: #f8f8f8; }
+</style>
+</head>
+<body>
+<pre><code>
+BenchmarkDotNet v0.14.0, Windows 11 (10.0.26300.10251)
+Unknown processor
+.NET SDK 10.0.204
+  [Host]     : .NET 8.0.34 (8.0.3426.52217), X64 RyuJIT AVX2
+  DefaultJob : .NET 8.0.34 (8.0.3426.52217), X64 RyuJIT AVX2
+</code></pre>
+<pre><code></code></pre>
+
+<table>
+<thead><tr><th>Method   </th><th>Pending</th><th>Mean</th><th>Error</th><th>StdDev</th><th>Gen0</th><th>Allocated</th>
+</tr>
+</thead><tbody><tr><td>Observe</td><td>False</td><td>1,210.3 ns</td><td>5.28 ns</td><td>4.94 ns</td><td>1.6060</td><td>3360 B</td>
+</tr><tr><td>Sample</td><td>False</td><td>785.6 ns</td><td>3.91 ns</td><td>3.47 ns</td><td>1.0900</td><td>2280 B</td>
+</tr><tr><td>Key</td><td>False</td><td>5,751.6 ns</td><td>23.27 ns</td><td>19.43 ns</td><td>2.8458</td><td>5962 B</td>
+</tr><tr><td>KeyCompactProbe</td><td>False</td><td>504.4 ns</td><td>0.75 ns</td><td>0.63 ns</td><td>-</td><td>-</td>
+</tr><tr><td>KeyCompactStore</td><td>False</td><td>543.4 ns</td><td>1.39 ns</td><td>1.16 ns</td><td>0.3128</td><td>656 B</td>
+</tr><tr><td>Observe</td><td>True</td><td>1,017.9 ns</td><td>5.42 ns</td><td>4.81 ns</td><td>1.6823</td><td>3520 B</td>
+</tr><tr><td>Sample</td><td>True</td><td>824.4 ns</td><td>16.51 ns</td><td>22.60 ns</td><td>1.2007</td><td>2512 B</td>
+</tr><tr><td>Key</td><td>True</td><td>6,035.8 ns</td><td>48.46 ns</td><td>37.84 ns</td><td>2.8915</td><td>6058 B</td>
+</tr><tr><td>KeyCompactProbe</td><td>True</td><td>556.5 ns</td><td>0.67 ns</td><td>0.56 ns</td><td>-</td><td>-</td>
+</tr><tr><td>KeyCompactStore</td><td>True</td><td>598.9 ns</td><td>1.34 ns</td><td>1.12 ns</td><td>0.3557</td><td>744 B</td>
+</tr></tbody></table>
+</body>
+</html>

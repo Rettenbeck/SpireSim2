@@ -1,0 +1,3 @@
+Context,WorldSeed,SearchSeed,Budget,Completed,Incomplete,StopReason,Wins,Losses,RecommendationType,RecommendationCardId,RecommendationTargetId,MeanFitness,Nodes,SearchActions,TreeActions,RolloutActions,Samples,KeyCalls,KeyHits,KeyMisses,KeyIntegers,FreshMs,ReuseMs,FreshSampleMs,ReuseSampleMs,FreshKeyMs,ReuseKeyMs,FreshExpansionMs,ReuseExpansionMs,FreshRolloutMs,ReuseRolloutMs
+Opening,50,123,600,600,0,IterationLimit,0,600,EndTurn,-1,-1,-1,601,11613,1564,10049,600,1564,964,600,254377,56.5977,53.0192,2.0464,1.0774,5.6847,5.4705,3.0355,1.9321,40.8165,39.8194
+Pending,50,123,600,600,0,IterationLimit,0,600,SelectCard,10,-1,-1,601,11614,1035,10579,600,1035,435,600,166014,53.718,62.4704,3.8203,1.1207,3.4668,3.4921,2.1001,1.7855,41.6381,41.7125

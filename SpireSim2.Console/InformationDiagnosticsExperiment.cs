@@ -33,11 +33,13 @@ internal static class InformationDiagnosticsExperiment
         bool quick = args.Contains("--quick");
         bool reference = args.Contains("--reference-key");
         var mode = reference ? InformationKeyMode.ReferenceString : InformationKeyMode.Compact;
-        string suffix = (reference ? "-reference" : "") + (quick ? "-quick" : "");
+        bool fresh = args.Contains("--fresh-sampling");
+        var sampling = fresh ? WorldSamplingMode.FreshClone : WorldSamplingMode.Reusable;
+        string suffix = (reference ? "-reference" : "") + (fresh ? "-fresh" : "") + (quick ? "-quick" : "");
         using var summary = new StreamWriter($"information-diagnostics{suffix}.csv");
         using var depths = new StreamWriter($"information-depths{suffix}.csv");
         using var edges = new StreamWriter($"information-root-edges{suffix}.csv");
-        summary.WriteLine("Context,WorldSeed,SearchSeed,Budget,RootLegalActions,RootDrawCount,Completed,Incomplete,StopReason,Wins,Losses,RecommendationType,RecommendationCardId,RecommendationTargetId,MeanFitness,Nodes,SearchActions,Samples,TreeActions,RolloutActions,KeyCalls,KeyHits,KeyMisses,KeyCharacters,TerminalTransitions,UnsupportedTransitions,RolloutCalls,MaxTreeDepth,ZeroVisitNodes,OneVisitNodes,ProjectionEligible,IdentityGroups,UnorderedHandGroups,PlainMs,InstrumentedMs,ProjectionRunMs,SampleMs,TreeActionMs,KeyMs,LookupMs,ExpansionMs,RolloutMs,KeyMode,KeyIntegers");
+        summary.WriteLine("Context,WorldSeed,SearchSeed,Budget,RootLegalActions,RootDrawCount,Completed,Incomplete,StopReason,Wins,Losses,RecommendationType,RecommendationCardId,RecommendationTargetId,MeanFitness,Nodes,SearchActions,Samples,TreeActions,RolloutActions,KeyCalls,KeyHits,KeyMisses,KeyCharacters,TerminalTransitions,UnsupportedTransitions,RolloutCalls,MaxTreeDepth,ZeroVisitNodes,OneVisitNodes,ProjectionEligible,IdentityGroups,UnorderedHandGroups,PlainMs,InstrumentedMs,ProjectionRunMs,SampleMs,TreeActionMs,KeyMs,LookupMs,ExpansionMs,RolloutMs,KeyMode,KeyIntegers,SamplingMode");
         depths.WriteLine("Context,WorldSeed,SearchSeed,Budget,Depth,Nodes,ZeroVisitNodes,OneVisitNodes,NodeVisits,Edges,VisitedEdges,EdgeVisits,Outcomes,MultiOutcomeEdges,MaxOutcomesPerEdge,MaxNodeVisits,ProjectionEligible,IdentityGroups,UnorderedHandGroups");
         edges.WriteLine("Context,WorldSeed,SearchSeed,Budget,ActionType,CardId,CardDefinition,TargetId,Visits,MeanFitness,Outcomes,MaxOutcomeVisits,ProjectionEligible,IdentityGroups,UnorderedHandGroups");
 
@@ -51,11 +53,11 @@ internal static class InformationDiagnosticsExperiment
             string context = pending ? "Pending" : "Opening";
             var root = Create(sim, (ulong)world, pending);
             var observation = new CombatObservation(sim, root);
-            var warm = new InformationSearchRequest(observation, new(64), eval, searchSeed) { KeyMode = mode };
+            var warm = new InformationSearchRequest(observation, new(64), eval, searchSeed) { KeyMode = mode, SamplingMode = sampling };
             search.Search(warm); search.SearchWithDiagnostics(warm); search.SearchWithDiagnostics(warm, true);
             foreach (int budget in quick ? new[] { 600 } : new[] { 600, 6000, 30000 })
             {
-                var request = new InformationSearchRequest(observation, new(budget, MaxActions: 512L * budget), eval, searchSeed) { KeyMode = mode };
+                var request = new InformationSearchRequest(observation, new(budget, MaxActions: 512L * budget), eval, searchSeed) { KeyMode = mode, SamplingMode = sampling };
                 var plain = search.Search(request);
                 var timed = search.SearchWithDiagnostics(request);
                 var projected = search.SearchWithDiagnostics(request, inspectCardIdentity: true);
@@ -67,7 +69,7 @@ internal static class InformationDiagnosticsExperiment
                 var d = timed;
                 var r = plain;
                 var row = FormattableString.Invariant($"{context},{world},{searchSeed},{budget}");
-                summary.WriteLine(row + "," + FormattableString.Invariant($"{observation.LegalActions.Length},{observation.DrawCount},{r.CompletedIterations},{r.IncompleteIterations},{r.StopReason},{r.Wins},{r.Losses},{r.Recommendation?.Type},{r.Recommendation?.CardId},{r.Recommendation?.TargetId},{r.MeanFitness:R},{r.Nodes},{r.Actions},{d.Samples},{d.TreeActions},{d.RolloutActions},{d.KeyCalls},{d.KeyHits},{d.KeyMisses},{d.KeyCharacters},{d.TerminalTransitions},{d.UnsupportedTransitions},{d.RolloutCalls},{d.MaxTreeDepth},{projected.Depths.Sum(x => x.ZeroVisitNodes)},{projected.Depths.Sum(x => x.OneVisitNodes)},{projected.Depths.Sum(x => x.ProjectionEligible)},{projected.Depths.Sum(x => x.IdentityGroups)},{projected.Depths.Sum(x => x.UnorderedHandGroups)},{r.Elapsed.TotalMilliseconds:R},{d.Result.Elapsed.TotalMilliseconds:R},{projected.Result.Elapsed.TotalMilliseconds:R},{d.SampleTime.TotalMilliseconds:R},{d.TreeActionTime.TotalMilliseconds:R},{d.KeyTime.TotalMilliseconds:R},{d.LookupTime.TotalMilliseconds:R},{d.ExpansionTime.TotalMilliseconds:R},{d.RolloutTime.TotalMilliseconds:R},{d.KeyMode},{d.KeyIntegers}"));
+                summary.WriteLine(row + "," + FormattableString.Invariant($"{observation.LegalActions.Length},{observation.DrawCount},{r.CompletedIterations},{r.IncompleteIterations},{r.StopReason},{r.Wins},{r.Losses},{r.Recommendation?.Type},{r.Recommendation?.CardId},{r.Recommendation?.TargetId},{r.MeanFitness:R},{r.Nodes},{r.Actions},{d.Samples},{d.TreeActions},{d.RolloutActions},{d.KeyCalls},{d.KeyHits},{d.KeyMisses},{d.KeyCharacters},{d.TerminalTransitions},{d.UnsupportedTransitions},{d.RolloutCalls},{d.MaxTreeDepth},{projected.Depths.Sum(x => x.ZeroVisitNodes)},{projected.Depths.Sum(x => x.OneVisitNodes)},{projected.Depths.Sum(x => x.ProjectionEligible)},{projected.Depths.Sum(x => x.IdentityGroups)},{projected.Depths.Sum(x => x.UnorderedHandGroups)},{r.Elapsed.TotalMilliseconds:R},{d.Result.Elapsed.TotalMilliseconds:R},{projected.Result.Elapsed.TotalMilliseconds:R},{d.SampleTime.TotalMilliseconds:R},{d.TreeActionTime.TotalMilliseconds:R},{d.KeyTime.TotalMilliseconds:R},{d.LookupTime.TotalMilliseconds:R},{d.ExpansionTime.TotalMilliseconds:R},{d.RolloutTime.TotalMilliseconds:R},{d.KeyMode},{d.KeyIntegers},{d.SamplingMode}"));
                 foreach (var x in projected.Depths)
                     depths.WriteLine(row + "," + FormattableString.Invariant($"{x.Depth},{x.Nodes},{x.ZeroVisitNodes},{x.OneVisitNodes},{x.NodeVisits},{x.Edges},{x.VisitedEdges},{x.EdgeVisits},{x.Outcomes},{x.MultiOutcomeEdges},{x.MaxOutcomesPerEdge},{x.MaxNodeVisits},{x.ProjectionEligible},{x.IdentityGroups},{x.UnorderedHandGroups}"));
                 foreach (var x in projected.RootEdges)
@@ -101,5 +103,17 @@ internal static class InformationDiagnosticsExperiment
             d.RootEdges.Sum(x => x.Visits) != d.Result.CompletedIterations ||
             d.Depths.Any(x => x.UnorderedHandGroups > x.IdentityGroups || x.IdentityGroups > x.ProjectionEligible || x.ProjectionEligible > x.Outcomes))
             throw new InvalidOperationException("Diagnostic count mismatch");
+    }
+    internal static void CheckTreeAgreement(InformationSearchDiagnostics a, InformationSearchDiagnostics b)
+    {
+        CheckEqual(a.Result, b.Result);
+        CheckAccounting(a);
+        CheckAccounting(b);
+        if (a.Samples != b.Samples || a.TreeActions != b.TreeActions || a.RolloutActions != b.RolloutActions ||
+            a.KeyCalls != b.KeyCalls || a.KeyHits != b.KeyHits || a.KeyMisses != b.KeyMisses ||
+            a.TerminalTransitions != b.TerminalTransitions || a.UnsupportedTransitions != b.UnsupportedTransitions ||
+            a.RolloutCalls != b.RolloutCalls || a.MaxTreeDepth != b.MaxTreeDepth ||
+            !a.Depths.SequenceEqual(b.Depths) || !a.RootEdges.SequenceEqual(b.RootEdges))
+            throw new InvalidOperationException("Deterministic tree statistics differ");
     }
 }

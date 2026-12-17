@@ -4,11 +4,13 @@ using SpireSim2.Core;
 namespace SpireSim2.Search;
 
 public enum InformationKeyMode { Compact, ReferenceString }
+public enum WorldSamplingMode { Reusable, FreshClone }
 
 public sealed record InformationSearchRequest(CombatObservation Root, MctsLimits Limits,
     ITerminalEvaluator Evaluator, ulong Seed = 123, bool RecommendByMean = false)
 {
     public InformationKeyMode KeyMode { get; init; } = InformationKeyMode.Compact;
+    public WorldSamplingMode SamplingMode { get; init; } = WorldSamplingMode.Reusable;
 }
 
 // Root sampling, action edges and observation branches. No merging across histories.
@@ -62,13 +64,13 @@ public sealed partial class InformationSetMonteCarloTreeSearch(CombatSimulator s
     {
         if (request.KeyMode == InformationKeyMode.Compact)
         {
-            var d = new DiagnosticsCollector<CompactInformationKey>(inspectCardIdentity, request.KeyMode);
+            var d = new DiagnosticsCollector<CompactInformationKey>(inspectCardIdentity, request.KeyMode, request.SamplingMode);
             SearchCore<CompactInformationKey, CompactFactory>(request, cancellationToken, d, new(new CompactInformationKeyBuffer()));
             return d.Report!;
         }
         if (request.KeyMode == InformationKeyMode.ReferenceString)
         {
-            var d = new DiagnosticsCollector<string>(inspectCardIdentity, request.KeyMode);
+            var d = new DiagnosticsCollector<string>(inspectCardIdentity, request.KeyMode, request.SamplingMode);
             SearchCore<string, ReferenceFactory>(request, cancellationToken, d, new());
             return d.Report!;
         }
@@ -82,12 +84,15 @@ public sealed partial class InformationSetMonteCarloTreeSearch(CombatSimulator s
     {
         var l = request.Limits;
         if (l.Iterations < 0 || l.MaxActions < 0 || l.MaxTrajectoryActions < 0 || l.TimeLimit < TimeSpan.Zero ||
-            !double.IsFinite(l.Exploration) || l.Exploration < 0) throw new ArgumentOutOfRangeException(nameof(request));
+            !double.IsFinite(l.Exploration) || l.Exploration < 0 ||
+            !Enum.IsDefined(request.SamplingMode)) throw new ArgumentOutOfRangeException(nameof(request));
         var clock = Stopwatch.StartNew();
         var root = new Node<TKey>(request.Root.LegalActions.ToArray());
         var worldRng = new Pcg32(request.Seed, 41);
         var rng = new Pcg32(request.Seed, 43);
         var rollout = new RandomRollout(simulator);
+        // Only this search call owns the borrowed world; no tree node retains it.
+        var sampler = request.SamplingMode == WorldSamplingMode.Reusable ? new WorldSamplingWorkspace() : null;
         var path = new List<(Node<TKey> Node, Edge<TKey> Edge)>();
         int nodes = 1, completed = 0, incomplete = 0, wins = 0, losses = 0;
         long actions = 0;
@@ -103,7 +108,8 @@ public sealed partial class InformationSetMonteCarloTreeSearch(CombatSimulator s
             if (stop.HasValue) { reason = stop.Value; break; }
             if (actions >= l.MaxActions) { reason = MctsStopReason.ActionBudget; break; }
             long start = diagnostics == null ? 0 : Stopwatch.GetTimestamp();
-            var s = request.Root.Sample(((ulong)worldRng.NextUInt() << 32) | worldRng.NextUInt());
+            ulong worldSeed = ((ulong)worldRng.NextUInt() << 32) | worldRng.NextUInt();
+            var s = sampler == null ? request.Root.Sample(worldSeed) : sampler.Sample(request.Root, worldSeed);
             if (diagnostics != null) { diagnostics.Samples++; diagnostics.SampleTicks += Stopwatch.GetTimestamp() - start; }
             int maxHp = s.Creature(s.PlayerId).MaxHp;
             var node = root;

@@ -71,6 +71,26 @@ public sealed class CombatObservation
     {
         var result = template.Clone();
         var order = (int[])canonicalDraw.Clone();
+        FinishSample(result, order, seed);
+        return result;
+    }
+
+    /// <summary>Internal borrowed-world path. Destination and scratch must be exclusively
+    /// owned by the caller. No reference to either is retained by the observation.</summary>
+    internal void SampleInto(ulong seed, CombatState destination, Span<int> scratch)
+    {
+        if (scratch.Length < canonicalDraw.Length)
+            throw new ArgumentException("Insufficient sampling scratch.", nameof(scratch));
+        destination.CopyFrom(template);
+        var order = scratch[..canonicalDraw.Length];
+        canonicalDraw.AsSpan().CopyTo(order);
+        FinishSample(destination, order, seed);
+    }
+
+    // Share precisely the same permutation and RNG initialization for the
+    // fresh-clone reference and the reusable workspace.
+    private void FinishSample(CombatState result, Span<int> order, ulong seed)
+    {
         var rng = new Pcg32(seed, 19);
         for (int i = unknownPositions.Length - 1; i > 0; i--)
         {
@@ -81,10 +101,9 @@ public sealed class CombatObservation
         result.DeckRng = new Pcg32(seed, 1);
         result.EnemyRng = new Pcg32(seed, 2);
         result.EffectRng = new Pcg32(seed, 3);
-        return result;
     }
 
-    private static void SetDraw(CombatState state, int[] order)
+    private static void SetDraw(CombatState state, ReadOnlySpan<int> order)
     {
         // Raw moves between None and Draw do not trigger reactions or exhaust counters.
         foreach (int id in order) state.MoveCard(id, PileType.None);

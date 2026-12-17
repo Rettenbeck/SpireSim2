@@ -77,3 +77,9 @@ Add optional ISMCTS timing, tree-structure and sibling projection diagnostics; c
 
 ## 6.2c.4 candidate
 Representation-only compact visible integer keys with reusable lookup buffer, lossless masks for sparse attributes, hash + full used-span equality; freeze independently owned key on miss only. Same ISMCTS traversal specialized by key type, reference string path retained for same-build comparison. Seven new facts plus four theory cases (11 total, 262 expected), eight added BDN cases (92 total). Paired console experiment checks exact deterministic results and depth/root-edge statistics. Core, GameData, string serializer, observation and gameplay rules unchanged. SDK unavailable; execution pending.
+
+
+6.2c.4 validated by user: 262/262; 22 BDN and 12 paired configs archived in history/6.2c.4, 17 common result/work fields match 6.2c.3. Compact probe zero measured allocation and ~11x faster, full search ~2x faster and allocations 76–78% lower. Key share now ~7.3% of instrumented 30k search.
+
+## 6.2c.5 candidate
+Reusable world sampling for ISMCTS only. Shared exact permutation/RNG code for owned Sample and borrowed SampleInto, per-search state and draw scratch; FreshClone reference retained, PIMC stays fresh. Paired console/BDN comparison with compact key held fixed. 14 new test cases (276 expected), six new BDN cases (98 total). No Core/GameData changes and no semantic normalization. SDK absent; execution pending.

@@ -22,15 +22,17 @@ internal static class InformationKeyComparisonExperiment
             string context = pending ? "Pending" : "Opening";
             var root = InformationDiagnosticsExperiment.Create(sim, (ulong)world, pending);
             var observation = new CombatObservation(sim, root);
-            var warm = new InformationSearchRequest(observation, new(64), eval, searchSeed);
+            var warm = new InformationSearchRequest(observation, new(64), eval, searchSeed)
+            { SamplingMode = WorldSamplingMode.FreshClone };
             search.SearchWithDiagnostics(warm with { KeyMode = InformationKeyMode.ReferenceString });
             search.SearchWithDiagnostics(warm);
             foreach (int budget in quick ? new[] { 600 } : new[] { 600, 6000, 30000 })
             {
-                var request = new InformationSearchRequest(observation, new(budget, MaxActions: 512L * budget), eval, searchSeed);
+                var request = new InformationSearchRequest(observation, new(budget, MaxActions: 512L * budget), eval, searchSeed)
+                { SamplingMode = WorldSamplingMode.FreshClone };
                 var reference = search.SearchWithDiagnostics(request with { KeyMode = InformationKeyMode.ReferenceString });
                 var compact = search.SearchWithDiagnostics(request);
-                Compare(reference, compact);
+                InformationDiagnosticsExperiment.CheckTreeAgreement(reference, compact);
                 var r = compact.Result;
                 writer.WriteLine(FormattableString.Invariant($"{context},{world},{searchSeed},{budget},{r.CompletedIterations},{r.IncompleteIterations},{r.StopReason},{r.Wins},{r.Losses},{r.Recommendation?.Type},{r.Recommendation?.CardId},{r.Recommendation?.TargetId},{r.MeanFitness:R},{r.Nodes},{r.Actions},{compact.TreeActions},{compact.RolloutActions},{compact.KeyCalls},{compact.KeyHits},{compact.KeyMisses},{reference.KeyCharacters},{compact.KeyIntegers},{reference.Result.Elapsed.TotalMilliseconds:R},{compact.Result.Elapsed.TotalMilliseconds:R},{reference.KeyTime.TotalMilliseconds:R},{compact.KeyTime.TotalMilliseconds:R},{reference.LookupTime.TotalMilliseconds:R},{compact.LookupTime.TotalMilliseconds:R},{reference.ExpansionTime.TotalMilliseconds:R},{compact.ExpansionTime.TotalMilliseconds:R}"));
                 writer.Flush();
@@ -40,16 +42,4 @@ internal static class InformationKeyComparisonExperiment
         System.Console.WriteLine($"CSV: {Path.GetFullPath(path)}");
     }
 
-    private static void Compare(InformationSearchDiagnostics a, InformationSearchDiagnostics b)
-    {
-        InformationDiagnosticsExperiment.CheckEqual(a.Result, b.Result);
-        InformationDiagnosticsExperiment.CheckAccounting(a);
-        InformationDiagnosticsExperiment.CheckAccounting(b);
-        if (a.Samples != b.Samples || a.TreeActions != b.TreeActions || a.RolloutActions != b.RolloutActions ||
-            a.KeyCalls != b.KeyCalls || a.KeyHits != b.KeyHits || a.KeyMisses != b.KeyMisses ||
-            a.TerminalTransitions != b.TerminalTransitions || a.UnsupportedTransitions != b.UnsupportedTransitions ||
-            a.RolloutCalls != b.RolloutCalls || a.MaxTreeDepth != b.MaxTreeDepth ||
-            !a.Depths.SequenceEqual(b.Depths) || !a.RootEdges.SequenceEqual(b.RootEdges))
-            throw new InvalidOperationException("Compact key changed tree statistics");
-    }
 }

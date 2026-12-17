@@ -5,7 +5,7 @@ namespace SpireSim2.Search;
 
 public sealed partial class InformationSetMonteCarloTreeSearch
 {
-    private sealed class DiagnosticsCollector<TKey>(bool inspectCardIdentity, InformationKeyMode mode) where TKey : notnull
+    private sealed class DiagnosticsCollector<TKey>(bool inspectCardIdentity, InformationKeyMode mode, WorldSamplingMode samplingMode) where TKey : notnull
     {
         private sealed class Groups
         {
@@ -81,7 +81,7 @@ public sealed partial class InformationSetMonteCarloTreeSearch
                 TerminalTransitions, UnsupportedTransitions, RolloutCalls, mode == InformationKeyMode.ReferenceString ? KeyElements : 0, MaxTreeDepth,
                 Duration(SampleTicks), Duration(TreeActionTicks), Duration(KeyTicks), Duration(LookupTicks),
                 Duration(ExpansionTicks), Duration(RolloutTicks), inspectCardIdentity, depths, edges)
-            { KeyMode = mode, KeyIntegers = mode == InformationKeyMode.Compact ? KeyElements : 0 };
+            { KeyMode = mode, SamplingMode = samplingMode, KeyIntegers = mode == InformationKeyMode.Compact ? KeyElements : 0 };
         }
         private Groups? GetGroups(Edge<TKey> edge) =>
             projections != null && projections.TryGetValue(edge, out var groups) ? groups : null;

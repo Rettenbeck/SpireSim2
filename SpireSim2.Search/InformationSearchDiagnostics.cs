@@ -15,6 +15,7 @@ public sealed record InformationSearchDiagnostics(
     // Character count is reference-string only; integer count is compact only.
     // Neither counter measures allocated bytes.
     public InformationKeyMode KeyMode { get; init; }
+    public WorldSamplingMode SamplingMode { get; init; }
     public long KeyIntegers { get; init; }
 }
 

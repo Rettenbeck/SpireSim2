@@ -13,7 +13,8 @@ Completed through 5.2g.3b: state, simulation, decisions, events, Ironclad, hando
 - 6.2c.1: observation-branching root-sampled MCTS (validated: 243/243).
 - 6.2c.2: full policy comparison on fresh worlds, 6k/30k budgets and selected PIMC baselines (validated: 246/246; D measurements archived).
 - 6.2c.3: opt-in ISMCTS cost, tree and observation fragmentation diagnostics; isolated allocation benchmarks (validated: 251/251; diagnostics and 14 BDN cases archived).
-- 6.2c.4: exact compact observation key with reusable lookup scratch and collision-checked owned payloads, original string path as reference (candidate, 262 expected; paired measurements pending). Semantic ID/hand-order normalization and sampling optimization deferred pending measurements and further audit.
+- 6.2c.4: exact compact observation key with reusable lookup scratch and collision-checked owned payloads, original string path as reference (validated: 262/262; paired measurements archived).
+- 6.2c.5: reusable ISMCTS world sampling, same determinization and RNG, fresh-clone reference retained (candidate, 276 expected; measurements pending). After validation, return to search/transposition work; semantic normalization requires separate audit.
 - 6.3a: exact state keys and transpositions; measure before semantic normalization.
 - 6.3b: quality/performance, rollout variants, alternative algorithms and profiling.
 - 5.3: Regent after first search milestone; obtain current reference data first. Larger realistic search scenarios (enemy AI, bigger decks, relics) deferred until sufficient game functionality; keep current small reference scenarios for controlled comparisons.
