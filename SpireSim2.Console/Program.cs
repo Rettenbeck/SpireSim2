@@ -1,6 +1,7 @@
 using SpireSim2.Core;
 using SpireSim2.GameData;
 using SpireSim2.Search;
+if(args.Contains("--information-key-comparison")) { InformationKeyComparisonExperiment.Run(args); return; }
 if(args.Contains("--information-diagnostics")) { InformationDiagnosticsExperiment.Run(args); return; }
 if(args.Contains("--information")) { InformationExperiment.Run(args); return; }
 if(args.Contains("--pimc")) { PimcExperiment.Run(args); return; }

@@ -59,3 +59,9 @@ Two new facts: multi-decision replanning and deterministic replay/root preservat
 
 ## 6.2c.3
 Five InformationDiagnosticsTests (251 expected): deterministic plain/timed/projected equivalence and root audit with duplicate-card draw outcomes, terminal/cutoff/cancelled/zero-budget accounting, separation of ID vs hand-order differences with discard/upgrade/attribute guards, exclusion of card ownership/listeners and suspended contexts, pending-root mean recommendation equivalence. Console also checks all three runs match (except elapsed time) and validates counter identities. Six primitive and eight full-search BDN cases (84 total); run only new cases and the full test suite. No SDK available to author; tests and BDN not executed locally. Quick smoke run precedes full diagnostic run. More realistic fights deferred; no claim that diagnostic equivalence implies safe semantic merging.
+
+
+6.2c.3 user validated 251/251 and supplied all requested CSVs, archived with setup output.
+
+## 6.2c.4
+11 new CompactInformationKeyTests (seven facts, four theory cases; 262 expected): independent transformation of original string token stream including visible counters/creatures/cards/owned entities/tombstones/attribute presence and event subscriptions; pending and unsupported context; hidden-order/RNG invariance and reveal separation; frozen key independence across scratch reuse/growth/shrink; forced same-hash unequal keys and used-length equality; seeded legal trajectories; paired reference/compact search with both root contexts and recommendation modes; cutoff/cancellation/zero budget and invalid key mode. Existing tests run on compact default; reference still available. Full console pair checks root results and tree statistics across 12 configurations. Benchmarks produce same-build reference/compact BDN performance and memory; 22 Information* cases, 92 total. No local SDK, validation pending.

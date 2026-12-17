@@ -1,0 +1,14 @@
+User-reported 251/251 tests, all 14 BenchmarkDotNet cases. Setup output as supplied (opening primitive line not provided):
+Information primitives: pending=True, entities=16, draw=7, keyChars=941
+
+Information search: pending=False, budget=6000, iterations=6000, actions=116974, nodes=6001, stop=IterationLimit
+WorldMean: pending=False, budget=6000, iterations=6000, actions=116487, worlds=15/15
+
+Information search: pending=False, budget=30000, iterations=30000, actions=582792, nodes=30001, stop=IterationLimit
+WorldMean: pending=False, budget=30000, iterations=30000, actions=581169, worlds=5/5
+
+Information search: pending=True, budget=6000, iterations=6000, actions=116277, nodes=6001, stop=IterationLimit
+WorldMean: pending=True, budget=6000, iterations=6000, actions=115512, worlds=15/15
+
+Information search: pending=True, budget=30000, iterations=30000, actions=581231, nodes=30001, stop=IterationLimit
+WorldMean: pending=True, budget=30000, iterations=30000, actions=578895, worlds=5/5

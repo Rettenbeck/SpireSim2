@@ -10,7 +10,13 @@ public sealed record InformationSearchDiagnostics(
     int RolloutCalls, long KeyCharacters, int MaxTreeDepth,
     TimeSpan SampleTime, TimeSpan TreeActionTime, TimeSpan KeyTime, TimeSpan LookupTime,
     TimeSpan ExpansionTime, TimeSpan RolloutTime,
-    bool CardProjectionEnabled, InformationDepthStatistics[] Depths, InformationEdgeStatistics[] RootEdges);
+    bool CardProjectionEnabled, InformationDepthStatistics[] Depths, InformationEdgeStatistics[] RootEdges)
+{
+    // Character count is reference-string only; integer count is compact only.
+    // Neither counter measures allocated bytes.
+    public InformationKeyMode KeyMode { get; init; }
+    public long KeyIntegers { get; init; }
+}
 
 public readonly record struct InformationDepthStatistics(int Depth, int Nodes, int ZeroVisitNodes,
     int OneVisitNodes, long NodeVisits, long Edges, long VisitedEdges, long EdgeVisits,

@@ -5,7 +5,7 @@ namespace SpireSim2.Search;
 
 public sealed partial class InformationSetMonteCarloTreeSearch
 {
-    private sealed class DiagnosticsCollector(bool inspectCardIdentity)
+    private sealed class DiagnosticsCollector<TKey>(bool inspectCardIdentity, InformationKeyMode mode) where TKey : notnull
     {
         private sealed class Groups
         {
@@ -14,14 +14,14 @@ public sealed partial class InformationSetMonteCarloTreeSearch
             public readonly HashSet<string> UnorderedHand = new(StringComparer.Ordinal);
         }
         // No additional storage on the ordinary search tree itself.
-        private readonly Dictionary<Edge, Groups>? projections = inspectCardIdentity ? new() : null;
+        private readonly Dictionary<Edge<TKey>, Groups>? projections = inspectCardIdentity ? new() : null;
         public int Samples, RolloutCalls, MaxTreeDepth;
         public long TreeActions, RolloutActions, KeyCalls, KeyHits, KeyMisses,
-            TerminalTransitions, UnsupportedTransitions, KeyCharacters;
+            TerminalTransitions, UnsupportedTransitions, KeyElements;
         public long SampleTicks, TreeActionTicks, KeyTicks, LookupTicks, ExpansionTicks, RolloutTicks;
         public InformationSearchDiagnostics? Report;
 
-        public void ObserveNewOutcome(Edge edge, CombatState s)
+        public void ObserveNewOutcome(Edge<TKey> edge, CombatState s)
         {
             if (projections == null || !InformationCardProjection.TryCreate(s, out string identity, out string unordered)) return;
             if (!projections.TryGetValue(edge, out var groups)) projections.Add(edge, groups = new());
@@ -30,12 +30,12 @@ public sealed partial class InformationSetMonteCarloTreeSearch
             groups.UnorderedHand.Add(unordered);
         }
 
-        public void Finish(Node root, MctsResult result)
+        public void Finish(Node<TKey> root, MctsResult result)
         {
             // Post-search linear traversal; not part of Result.Elapsed.
             var depths = new InformationDepthStatistics[MaxTreeDepth + 1];
             for (int i = 0; i < depths.Length; i++) depths[i] = depths[i] with { Depth = i };
-            var stack = new Stack<(Node Node, int Depth)>();
+            var stack = new Stack<(Node<TKey> Node, int Depth)>();
             stack.Push((root, 0));
             while (stack.Count > 0)
             {
@@ -78,11 +78,12 @@ public sealed partial class InformationSetMonteCarloTreeSearch
             }).ToArray();
             static TimeSpan Duration(long ticks) => TimeSpan.FromSeconds((double)ticks / Stopwatch.Frequency);
             Report = new(result, Samples, TreeActions, RolloutActions, KeyCalls, KeyHits, KeyMisses,
-                TerminalTransitions, UnsupportedTransitions, RolloutCalls, KeyCharacters, MaxTreeDepth,
+                TerminalTransitions, UnsupportedTransitions, RolloutCalls, mode == InformationKeyMode.ReferenceString ? KeyElements : 0, MaxTreeDepth,
                 Duration(SampleTicks), Duration(TreeActionTicks), Duration(KeyTicks), Duration(LookupTicks),
-                Duration(ExpansionTicks), Duration(RolloutTicks), inspectCardIdentity, depths, edges);
+                Duration(ExpansionTicks), Duration(RolloutTicks), inspectCardIdentity, depths, edges)
+            { KeyMode = mode, KeyIntegers = mode == InformationKeyMode.Compact ? KeyElements : 0 };
         }
-        private Groups? GetGroups(Edge edge) =>
+        private Groups? GetGroups(Edge<TKey> edge) =>
             projections != null && projections.TryGetValue(edge, out var groups) ? groups : null;
     }
 }

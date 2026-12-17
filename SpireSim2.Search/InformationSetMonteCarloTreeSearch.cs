@@ -3,48 +3,92 @@ using SpireSim2.Core;
 
 namespace SpireSim2.Search;
 
+public enum InformationKeyMode { Compact, ReferenceString }
+
 public sealed record InformationSearchRequest(CombatObservation Root, MctsLimits Limits,
-    ITerminalEvaluator Evaluator, ulong Seed = 123, bool RecommendByMean = false);
+    ITerminalEvaluator Evaluator, ulong Seed = 123, bool RecommendByMean = false)
+{
+    public InformationKeyMode KeyMode { get; init; } = InformationKeyMode.Compact;
+}
 
 // Root sampling, action edges and observation branches. No merging across histories.
 public sealed partial class InformationSetMonteCarloTreeSearch(CombatSimulator simulator)
 {
-    private sealed class Edge(CombatAction action)
+    private sealed class Edge<TKey>(CombatAction action) where TKey : notnull
     {
         public readonly CombatAction Action = action;
         public int Visits;
         public double Sum;
-        public readonly Dictionary<string, Node> Outcomes = new(StringComparer.Ordinal);
+        public readonly Dictionary<TKey, Node<TKey>> Outcomes = new();
     }
-    private sealed class Node(CombatAction[] actions)
+    private sealed class Node<TKey>(CombatAction[] actions) where TKey : notnull
     {
-        public readonly Edge[] Edges = actions.Select(a => new Edge(a)).ToArray();
+        public readonly Edge<TKey>[] Edges = actions.Select(a => new Edge<TKey>(a)).ToArray();
         public int Visits;
     }
 
+    // Constrained struct factories: one shared traversal, no alternate-key
+    // allocations or runtime mode switch in the action loop.
+    private interface IKeyFactory<TKey> where TKey : notnull
+    {
+        TKey Probe(CombatState state);
+        TKey Persist(TKey key);
+        int Length(TKey key);
+    }
+    private readonly struct ReferenceFactory : IKeyFactory<string>
+    {
+        public string Probe(CombatState state) => InformationKey.Create(state);
+        public string Persist(string key) => key;
+        public int Length(string key) => key.Length;
+    }
+    private readonly struct CompactFactory(CompactInformationKeyBuffer buffer) : IKeyFactory<CompactInformationKey>
+    {
+        public CompactInformationKey Probe(CombatState state) => buffer.CreateProbe(state);
+        public CompactInformationKey Persist(CompactInformationKey key) => key.Freeze();
+        public int Length(CompactInformationKey key) => key.Length;
+    }
+
     public MctsResult Search(InformationSearchRequest request, CancellationToken cancellationToken = default)
-        => SearchCore(request, cancellationToken, null);
+        => request.KeyMode switch
+        {
+            InformationKeyMode.Compact => SearchCore<CompactInformationKey, CompactFactory>(
+                request, cancellationToken, null, new(new CompactInformationKeyBuffer())),
+            InformationKeyMode.ReferenceString => SearchCore<string, ReferenceFactory>(request, cancellationToken, null, new()),
+            _ => throw new ArgumentOutOfRangeException(nameof(request))
+        };
 
     public InformationSearchDiagnostics SearchWithDiagnostics(InformationSearchRequest request,
         bool inspectCardIdentity = false, CancellationToken cancellationToken = default)
     {
-        var diagnostics = new DiagnosticsCollector(inspectCardIdentity);
-        SearchCore(request, cancellationToken, diagnostics);
-        return diagnostics.Report!;
+        if (request.KeyMode == InformationKeyMode.Compact)
+        {
+            var d = new DiagnosticsCollector<CompactInformationKey>(inspectCardIdentity, request.KeyMode);
+            SearchCore<CompactInformationKey, CompactFactory>(request, cancellationToken, d, new(new CompactInformationKeyBuffer()));
+            return d.Report!;
+        }
+        if (request.KeyMode == InformationKeyMode.ReferenceString)
+        {
+            var d = new DiagnosticsCollector<string>(inspectCardIdentity, request.KeyMode);
+            SearchCore<string, ReferenceFactory>(request, cancellationToken, d, new());
+            return d.Report!;
+        }
+        throw new ArgumentOutOfRangeException(nameof(request));
     }
 
-    private MctsResult SearchCore(InformationSearchRequest request, CancellationToken cancellationToken,
-        DiagnosticsCollector? diagnostics)
+    private MctsResult SearchCore<TKey, TFactory>(InformationSearchRequest request, CancellationToken cancellationToken,
+        DiagnosticsCollector<TKey>? diagnostics, TFactory keys)
+        where TKey : notnull
+        where TFactory : struct, IKeyFactory<TKey>
     {
         var l = request.Limits;
         if (l.Iterations < 0 || l.MaxActions < 0 || l.MaxTrajectoryActions < 0 || l.TimeLimit < TimeSpan.Zero ||
             !double.IsFinite(l.Exploration) || l.Exploration < 0) throw new ArgumentOutOfRangeException(nameof(request));
         var clock = Stopwatch.StartNew();
-        var root = new Node(request.Root.LegalActions.ToArray());
+        var root = new Node<TKey>(request.Root.LegalActions.ToArray());
         var worldRng = new Pcg32(request.Seed, 41);
         var rng = new Pcg32(request.Seed, 43);
         var rollout = new RandomRollout(simulator);
-        var path = new List<(Node Node, Edge Edge)>();
+        var path = new List<(Node<TKey> Node, Edge<TKey> Edge)>();
         int nodes = 1, completed = 0, incomplete = 0, wins = 0, losses = 0;
         long actions = 0;
         var reason = MctsStopReason.IterationLimit;
@@ -94,12 +138,12 @@ public sealed partial class InformationSetMonteCarloTreeSearch(CombatSimulator s
                 if (InformationKey.Supports(s))
                 {
                     start = diagnostics == null ? 0 : Stopwatch.GetTimestamp();
-                    string key = InformationKey.Create(s);
+                    TKey key = keys.Probe(s);
                     if (diagnostics != null)
                     {
                         diagnostics.KeyTicks += Stopwatch.GetTimestamp() - start;
                         diagnostics.KeyCalls++;
-                        diagnostics.KeyCharacters += key.Length;
+                        diagnostics.KeyElements += keys.Length(key);
                         start = Stopwatch.GetTimestamp();
                     }
                     bool hit = edge.Outcomes.TryGetValue(key, out var next);
@@ -112,7 +156,8 @@ public sealed partial class InformationSetMonteCarloTreeSearch(CombatSimulator s
                     start = diagnostics == null ? 0 : Stopwatch.GetTimestamp();
                     int count = simulator.GetLegalActions(s, Span<CombatAction>.Empty);
                     var legal = new CombatAction[count]; simulator.GetLegalActions(s, legal);
-                    edge.Outcomes.Add(key, new Node(legal)); nodes++;
+                    // Only an independently owned key may enter the dictionary.
+                    edge.Outcomes.Add(keys.Persist(key), new Node<TKey>(legal)); nodes++;
                     if (diagnostics != null)
                     {
                         diagnostics.ExpansionTicks += Stopwatch.GetTimestamp() - start;
@@ -155,9 +200,9 @@ public sealed partial class InformationSetMonteCarloTreeSearch(CombatSimulator s
         return result;
     }
 
-    private static Edge Select(Node node, double exploration, ref Pcg32 rng)
+    private static Edge<TKey> Select<TKey>(Node<TKey> node, double exploration, ref Pcg32 rng) where TKey : notnull
     {
-        Edge? best = null;
+        Edge<TKey>? best = null;
         int ties = 0;
         double score = double.NegativeInfinity;
         foreach (var e in node.Edges)

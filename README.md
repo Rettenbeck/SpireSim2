@@ -1,5 +1,5 @@
-# SpireSim2 — 6.2c.3
-Data-oriented .NET 8 / C# 12 combat simulator for Slay the Spire 2, intended for fast lookahead. Ironclad: 85/85 singleplayer reference entries defined (normal/upgraded); five multiplayer entries deferred. User validated 205/205 tests in both 5.2g.3b variants. 6.1a validated by user: 211/211. 6.1b validated by user: 216/216. 6.1c validated: 222/222. 6.1d and 6.1e validated: 224/224 and 226/226. 6.2a validated: 231/231. 6.2b.2 validated: 237/237. 6.2c.1 validated: 243/243. 6.2c.2 validated: 246/246. 6.2c.3 candidate: 251 expected. Game fidelity is not complete.
+# SpireSim2 — 6.2c.4
+Data-oriented .NET 8 / C# 12 combat simulator for Slay the Spire 2, intended for fast lookahead. Ironclad: 85/85 singleplayer reference entries defined (normal/upgraded); five multiplayer entries deferred. User validated 205/205 tests in both 5.2g.3b variants. 6.1a validated by user: 211/211. 6.1b validated by user: 216/216. 6.1c validated: 222/222. 6.1d and 6.1e validated: 224/224 and 226/226. 6.2a validated: 231/231. 6.2b.2 validated: 237/237. 6.2c.1 validated: 243/243. 6.2c.2 validated: 246/246. 6.2c.3 validated: 251/251. 6.2c.4 candidate: 262 expected. Game fidelity is not complete.
 
 Start with [AGENTS.md](AGENTS.md) and [PROJECT_STATE.md](PROJECT_STATE.md). See [architecture](docs/Architecture.md), [decisions](docs/DesignDecisions.md), [mechanics](docs/Mechanics.md), [verified rules](docs/VerifiedRules.md), [known issues](docs/KnownIssues.md), [coverage](docs/IroncladCoverage.md), [testing](docs/Testing.md), [benchmarks](docs/BenchmarkHistory.md), [roadmap](docs/Roadmap.md) and [changelog](docs/Changelog.md). Historical documents in docs/history are archival, not current instructions.
 
@@ -28,11 +28,21 @@ Phase 6.2b.2: `dotnet run --project SpireSim2.Console -c Release -- --pimc --qui
 Information policy comparison: `dotnet run --project SpireSim2.Console -c Release -- --information` (224 combats, D only). Add `--quick` for 14 combats, or `--all` for 896 combats across A–D. CSV filenames distinguish these options; reruns overwrite the corresponding file.
 
 
-## ISMCTS diagnostics (6.2c.3)
+## ISMCTS diagnostics (6.2c.3, retained)
 ```sh
 dotnet test SpireSim2.sln -c Release
 dotnet run --project SpireSim2.Console -c Release -- --information-diagnostics --quick
 dotnet run --project SpireSim2.Console -c Release -- --information-diagnostics
 dotnet run --project SpireSim2.Benchmarks -c Release -- --filter "*Information*Benchmarks*"
 ```
-Quick: 2 search configurations; full: 12 configurations, each with plain, timed and projection-enabled runs (36 searches plus warmups). No complete combat policy evaluation. The experiment checks exact deterministic agreement of search results across modes and writes three CSVs: information-diagnostics.csv, information-depths.csv, information-root-edges.csv (quick uses -quick suffix). Send all three full CSVs and both BDN reports; preserve Information primitives:, Information search: and WorldMean: setup lines if possible. No other benchmark rerun required. New benchmarks measure uninstrumented calls; stage times in the console are for diagnosis, not precise BDN measurements. No merging or normalization of actual search nodes/actions; see SearchDesign.
+Quick: 2 search configurations; full: 12 configurations, each with plain, timed and projection-enabled runs (36 searches plus warmups). No complete combat policy evaluation. The experiment checks exact deterministic agreement of search results across modes and writes three CSVs: information-diagnostics.csv, information-depths.csv, information-root-edges.csv (quick uses -quick suffix). Send all three full CSVs and both BDN reports; preserve Information primitives:, Information search: and WorldMean: setup lines if possible. No other benchmark rerun required. Benchmarks measure uninstrumented calls; stage times in the console are for diagnosis, not precise BDN measurements. From 6.2c.4 this experiment defaults to compact keys; add --reference-key for legacy string keys and separate -reference output filenames. No merging or normalization of actual search nodes/actions; see SearchDesign.
+
+
+## Exact compact key comparison (6.2c.4)
+```sh
+dotnet test SpireSim2.sln -c Release
+dotnet run --project SpireSim2.Console -c Release -- --information-key-comparison --quick
+dotnet run --project SpireSim2.Console -c Release -- --information-key-comparison
+dotnet run --project SpireSim2.Benchmarks -c Release -- --filter "*Information*Benchmarks*"
+```
+262 expected tests. Quick: 2 paired configurations; full: 12, 24 diagnostic searches plus warmups. The console enforces exact deterministic result and tree-statistics agreement with the legacy string path, and writes information-key-comparison.csv (quick uses -quick suffix). Send the full CSV and both BDN CSV reports (22 cases total, 8 added). InformationPrimitiveBenchmarks Key = unchanged string; KeyCompactProbe = warmed scratch serialization/hash only; KeyCompactStore = probe plus owned payload copy. InformationSearchBenchmarks Information = compact default; InformationString = reference traversal; WorldMean = unchanged PIMC baseline. Setup lines report both key sizes and exact search equality; save them once per configuration if convenient. No need to rerun other cases or full policy experiments. Do not equate the probe-only cost with the cost of retaining a new observation node.

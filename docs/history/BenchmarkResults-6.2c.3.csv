@@ -1,0 +1,15 @@
+Phase,Benchmark,Cards,MeanNs,AllocatedBytes
+6.2c.3,InformationPrimitiveBenchmarks.Observe.Opening,,1225.8,3359
+6.2c.3,InformationPrimitiveBenchmarks.Sample.Opening,,796.2,2284
+6.2c.3,InformationPrimitiveBenchmarks.Key.Opening,,5716.9,5960
+6.2c.3,InformationPrimitiveBenchmarks.Observe.Pending,,1024.1,3523
+6.2c.3,InformationPrimitiveBenchmarks.Sample.Pending,,815.4,2509
+6.2c.3,InformationPrimitiveBenchmarks.Key.Pending,,5776.4,6062
+6.2c.3,InformationSearchBenchmarks.Information.Opening.6000,,273270000.0,141138330
+6.2c.3,InformationSearchBenchmarks.WorldMean.Opening.6000,,73180000.0,1415578
+6.2c.3,InformationSearchBenchmarks.Information.Opening.30000,,1387820000.0,745736765
+6.2c.3,InformationSearchBenchmarks.WorldMean.Opening.30000,,368560000.0,6616515
+6.2c.3,InformationSearchBenchmarks.Information.Pending.6000,,243200000.0,114986844
+6.2c.3,InformationSearchBenchmarks.WorldMean.Pending.6000,,72270000.0,1090519
+6.2c.3,InformationSearchBenchmarks.Information.Pending.30000,,1361860000.0,687981199
+6.2c.3,InformationSearchBenchmarks.WorldMean.Pending.30000,,376520000.0,10548675

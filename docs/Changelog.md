@@ -71,3 +71,9 @@ Evaluation-only harness, per-combat invariant CSV, four scenarios and five budge
 
 ## 6.2c.3 candidate
 Add optional ISMCTS timing, tree-structure and sibling projection diagnostics; controlled opening and pending search-only experiment, three CSVs; isolated observation/sample/key and paired ISMCTS/PIMC BDN cases. Diagnostic projection does not normalize actual search keys or change UCT, RNG, budget accounting or legal actions. Five tests (251 expected), 14 new benchmarks (84 total). Core/GameData/other algorithms unchanged; SDK unavailable, validation pending. Larger scenarios deferred at user's request.
+
+
+6.2c.3 validated by user: 251/251; raw 12-configuration diagnostics, 14 BDN cases and setup stats archived. Key creation ~60% of instrumented 30k runtime, allocations high (opening 30k 711.19 MB vs WorldMean 6.31 MB), actual simulated actions differ by less than .7%. Diagnostic projections indicate up to ~49.4% extra sibling outcomes in aggregate 30k, not proven safe merges.
+
+## 6.2c.4 candidate
+Representation-only compact visible integer keys with reusable lookup buffer, lossless masks for sparse attributes, hash + full used-span equality; freeze independently owned key on miss only. Same ISMCTS traversal specialized by key type, reference string path retained for same-build comparison. Seven new facts plus four theory cases (11 total, 262 expected), eight added BDN cases (92 total). Paired console experiment checks exact deterministic results and depth/root-edge statistics. Core, GameData, string serializer, observation and gameplay rules unchanged. SDK unavailable; execution pending.

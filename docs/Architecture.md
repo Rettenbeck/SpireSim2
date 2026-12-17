@@ -28,3 +28,6 @@ Sequential selection continuation is queued before exhaust reactions (5.2g.2b); 
 
 
 6.2c.3: optional per-call ISMCTS diagnostics collector in Search; default search does not create collector, per-edge projection sets or diagnostic snapshots. Traversal and RNG consumption are shared. Exact keys are still ordinal strings; an internal key-writer overload can serialize diagnostic-only card permutations. No alternative key is consulted for choosing actions or finding nodes. Structural statistics are collected after search; projection data is produced only on newly expanded supported sibling outcomes. No Core/GameData changes.
+
+
+6.2c.4: ISMCTS decision/edge tree and collector specialized by key type through a shared generic traversal. Compact key contains a private integer payload, used length and hash; an ephemeral probe borrows only the search-owned integer workspace and never enters a dictionary. On miss a fresh exact-sized array is retained as a frozen key. Compact serialization preserves the restricted visible fields and order; attribute presence encoded by masks followed by values. Equality compares complete used payload after hash. Reference string serializer and diagnostic-only card projection remain separate and unchanged. No Core changes, no cross-history or semantic merging.

@@ -35,16 +35,22 @@ public class InformationPrimitiveBenchmarks
     private CombatSimulator sim = null!;
     private CombatState root = null!;
     private CombatObservation observation = null!;
+    private CompactInformationKeyBuffer buffer = null!;
     [GlobalSetup] public void Setup()
     {
         sim = new(StarterData.Create());
         root = InformationBenchmarkScenario.Create(sim, Pending);
         observation = new(sim, root);
-        Console.WriteLine($"Information primitives: pending={Pending}, entities={root.EntityCount}, draw={observation.DrawCount}, keyChars={Key().Length}");
+        buffer = new();
+        var probe = buffer.CreateProbe(root);
+        Console.WriteLine($"Information primitives: pending={Pending}, entities={root.EntityCount}, draw={observation.DrawCount}, keyChars={Key().Length}, compactInts={probe.Length}");
     }
     [Benchmark] public CombatObservation Observe() => new(sim, root);
     [Benchmark] public CombatState Sample() => observation.Sample(123);
     [Benchmark] public string Key() => InformationKey.Create(root);
+    [Benchmark] public int KeyCompactProbe() => buffer.CreateProbe(root).GetHashCode();
+    // Persist the same payload as Freeze(), returning the allocated array to BDN.
+    [Benchmark] public int[] KeyCompactStore() => buffer.CreateProbe(root).Tokens.ToArray();
 }
 
 [MemoryDiagnoser]
@@ -55,6 +61,7 @@ public class InformationSearchBenchmarks
     private InformationSetMonteCarloTreeSearch information = null!;
     private PimcSearch pimc = null!;
     private InformationSearchRequest informationRequest = null!;
+    private InformationSearchRequest referenceRequest = null!;
     private PimcRequest pimcRequest = null!;
     [GlobalSetup] public void Setup()
     {
@@ -65,12 +72,20 @@ public class InformationSearchBenchmarks
         var evaluator = new HpEvaluator();
         int worlds = Iterations == 6000 ? 15 : 5;
         informationRequest = new(observation, new(Iterations, MaxActions: 512L * Iterations), evaluator);
+        referenceRequest = informationRequest with { KeyMode = InformationKeyMode.ReferenceString };
         pimcRequest = new(observation, worlds, new(Iterations / worlds, MaxActions: 512L * (Iterations / worlds)),
             evaluator, Aggregation: PimcAggregation.WorldMean);
-        var i = Information(); var p = WorldMean();
+        var i = Information(); var r = InformationString(); var p = WorldMean();
+        if (i.Recommendation != r.Recommendation || i.MeanFitness != r.MeanFitness ||
+            !i.RootActions.SequenceEqual(r.RootActions) || i.CompletedIterations != r.CompletedIterations ||
+            i.IncompleteIterations != r.IncompleteIterations || i.Actions != r.Actions || i.Nodes != r.Nodes ||
+            i.Wins != r.Wins || i.Losses != r.Losses || i.StopReason != r.StopReason)
+            throw new InvalidOperationException("Compact key changed deterministic search result");
+        Console.WriteLine($"Information string/compact agree: pending={Pending}, budget={Iterations}");
         Console.WriteLine($"Information search: pending={Pending}, budget={Iterations}, iterations={i.CompletedIterations}, actions={i.Actions}, nodes={i.Nodes}, stop={i.StopReason}");
         Console.WriteLine($"WorldMean: pending={Pending}, budget={Iterations}, iterations={p.CompletedIterations}, actions={p.Actions}, worlds={p.CompleteWorlds}/{p.WorldsSearched}");
     }
     [Benchmark] public MctsResult Information() => information.Search(informationRequest);
+    [Benchmark] public MctsResult InformationString() => information.Search(referenceRequest);
     [Benchmark] public PimcResult WorldMean() => pimc.Search(pimcRequest);
 }
