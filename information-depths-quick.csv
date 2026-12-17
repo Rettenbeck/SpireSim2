@@ -1,0 +1,9 @@
+Context,WorldSeed,SearchSeed,Budget,Depth,Nodes,ZeroVisitNodes,OneVisitNodes,NodeVisits,Edges,VisitedEdges,EdgeVisits,Outcomes,MultiOutcomeEdges,MaxOutcomesPerEdge,MaxNodeVisits,ProjectionEligible,IdentityGroups,UnorderedHandGroups
+Opening,50,123,600,0,1,0,0,600,10,10,600,68,1,59,600,67,66,20
+Opening,50,123,600,1,68,58,1,532,674,65,532,165,12,13,59,157,148,125
+Opening,50,123,600,2,165,104,9,367,1455,255,367,302,38,3,8,259,257,251
+Opening,50,123,600,3,302,237,65,65,1285,65,65,65,0,1,1,65,65,65
+Opening,50,123,600,4,65,65,0,0,507,0,0,0,0,0,0,0,0,0
+Pending,50,123,600,0,1,0,0,600,4,4,600,165,4,42,600,165,88,48
+Pending,50,123,600,1,165,16,29,435,1768,435,435,435,0,1,8,435,435,435
+Pending,50,123,600,2,435,435,0,0,3279,0,0,0,0,0,0,0,0,0

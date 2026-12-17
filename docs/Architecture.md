@@ -25,3 +25,6 @@ Sequential selection continuation is queued before exhaust reactions (5.2g.2b); 
 6.2a: Search-only CombatObservation owns a canonicalized private snapshot, exposes known draw positions, unknown membership and legal actions, and produces independent sampled CombatStates. Core unchanged. See SearchDesign for restricted information assumptions and unsupported pending decisions.
 
 6.2c.1: Search-only InformationSetMonteCarloTreeSearch uses per-call action edges and observation-keyed outcome dictionaries; no Core changes. See SearchDesign for restricted information and node-count semantics.
+
+
+6.2c.3: optional per-call ISMCTS diagnostics collector in Search; default search does not create collector, per-edge projection sets or diagnostic snapshots. Traversal and RNG consumption are shared. Exact keys are still ordinal strings; an internal key-writer overload can serialize diagnostic-only card permutations. No alternative key is consulted for choosing actions or finding nodes. Structural statistics are collected after search; projection data is produced only on newly expanded supported sibling outcomes. No Core/GameData changes.

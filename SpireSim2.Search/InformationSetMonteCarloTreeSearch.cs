@@ -7,7 +7,7 @@ public sealed record InformationSearchRequest(CombatObservation Root, MctsLimits
     ITerminalEvaluator Evaluator, ulong Seed = 123, bool RecommendByMean = false);
 
 // Root sampling, action edges and observation branches. No merging across histories.
-public sealed class InformationSetMonteCarloTreeSearch(CombatSimulator simulator)
+public sealed partial class InformationSetMonteCarloTreeSearch(CombatSimulator simulator)
 {
     private sealed class Edge(CombatAction action)
     {
@@ -23,6 +23,18 @@ public sealed class InformationSetMonteCarloTreeSearch(CombatSimulator simulator
     }
 
     public MctsResult Search(InformationSearchRequest request, CancellationToken cancellationToken = default)
+        => SearchCore(request, cancellationToken, null);
+
+    public InformationSearchDiagnostics SearchWithDiagnostics(InformationSearchRequest request,
+        bool inspectCardIdentity = false, CancellationToken cancellationToken = default)
+    {
+        var diagnostics = new DiagnosticsCollector(inspectCardIdentity);
+        SearchCore(request, cancellationToken, diagnostics);
+        return diagnostics.Report!;
+    }
+
+    private MctsResult SearchCore(InformationSearchRequest request, CancellationToken cancellationToken,
+        DiagnosticsCollector? diagnostics)
     {
         var l = request.Limits;
         if (l.Iterations < 0 || l.MaxActions < 0 || l.MaxTrajectoryActions < 0 || l.TimeLimit < TimeSpan.Zero ||
@@ -46,7 +58,9 @@ public sealed class InformationSetMonteCarloTreeSearch(CombatSimulator simulator
             var stop = Stop();
             if (stop.HasValue) { reason = stop.Value; break; }
             if (actions >= l.MaxActions) { reason = MctsStopReason.ActionBudget; break; }
+            long start = diagnostics == null ? 0 : Stopwatch.GetTimestamp();
             var s = request.Root.Sample(((ulong)worldRng.NextUInt() << 32) | worldRng.NextUInt());
+            if (diagnostics != null) { diagnostics.Samples++; diagnostics.SampleTicks += Stopwatch.GetTimestamp() - start; }
             int maxHp = s.Creature(s.PlayerId).MaxHp;
             var node = root;
             path.Clear();
@@ -61,21 +75,60 @@ public sealed class InformationSetMonteCarloTreeSearch(CombatSimulator simulator
                 if (stop.HasValue) { reason = stop.Value; break; }
                 if (actions >= l.MaxActions) { reason = MctsStopReason.ActionBudget; break; }
                 if (depth >= l.MaxTrajectoryActions) { reason = MctsStopReason.TrajectoryLimit; break; }
+                start = diagnostics == null ? 0 : Stopwatch.GetTimestamp();
                 var edge = Select(node, l.Exploration, ref rng);
                 path.Add((node, edge));
                 simulator.ApplyAction(s, edge.Action); actions++; depth++;
-                if (s.Outcome != CombatOutcome.Ongoing) continue;
+                if (diagnostics != null)
+                {
+                    diagnostics.TreeActionTicks += Stopwatch.GetTimestamp() - start;
+                    diagnostics.TreeActions++;
+                    diagnostics.MaxTreeDepth = Math.Max(diagnostics.MaxTreeDepth, depth);
+                }
+                if (s.Outcome != CombatOutcome.Ongoing)
+                {
+                    if (diagnostics != null) diagnostics.TerminalTransitions++;
+                    continue;
+                }
                 // Unsupported suspended contexts are never keyed; use the unchanged random policy.
                 if (InformationKey.Supports(s))
                 {
+                    start = diagnostics == null ? 0 : Stopwatch.GetTimestamp();
                     string key = InformationKey.Create(s);
-                    if (edge.Outcomes.TryGetValue(key, out var next)) { node = next; continue; }
+                    if (diagnostics != null)
+                    {
+                        diagnostics.KeyTicks += Stopwatch.GetTimestamp() - start;
+                        diagnostics.KeyCalls++;
+                        diagnostics.KeyCharacters += key.Length;
+                        start = Stopwatch.GetTimestamp();
+                    }
+                    bool hit = edge.Outcomes.TryGetValue(key, out var next);
+                    if (diagnostics != null)
+                    {
+                        diagnostics.LookupTicks += Stopwatch.GetTimestamp() - start;
+                        if (hit) diagnostics.KeyHits++; else diagnostics.KeyMisses++;
+                    }
+                    if (hit) { node = next!; continue; }
+                    start = diagnostics == null ? 0 : Stopwatch.GetTimestamp();
                     int count = simulator.GetLegalActions(s, Span<CombatAction>.Empty);
                     var legal = new CombatAction[count]; simulator.GetLegalActions(s, legal);
                     edge.Outcomes.Add(key, new Node(legal)); nodes++;
+                    if (diagnostics != null)
+                    {
+                        diagnostics.ExpansionTicks += Stopwatch.GetTimestamp() - start;
+                        diagnostics.ObserveNewOutcome(edge, s);
+                    }
                 }
+                else if (diagnostics != null) diagnostics.UnsupportedTransitions++;
                 int remaining = (int)Math.Min(l.MaxActions - actions, l.MaxTrajectoryActions - depth);
+                start = diagnostics == null ? 0 : Stopwatch.GetTimestamp();
                 var r = rollout.Run(s, request.Evaluator, maxHp, ref rng, remaining, token);
+                if (diagnostics != null)
+                {
+                    diagnostics.RolloutTicks += Stopwatch.GetTimestamp() - start;
+                    diagnostics.RolloutCalls++;
+                    diagnostics.RolloutActions += r.Actions;
+                }
                 actions += r.Actions; fitness = r.Fitness; victory = r.Status == RolloutStatus.Victory;
                 if (!fitness.HasValue) reason = Stop() ?? (actions >= l.MaxActions ? MctsStopReason.ActionBudget : MctsStopReason.TrajectoryLimit);
                 break;
@@ -96,8 +149,10 @@ public sealed class InformationSetMonteCarloTreeSearch(CombatSimulator simulator
             if (value > score) { score = value; best = i; ties = 1; }
             else if (value == score && rng.NextInt(++ties) == 0) best = i;
         }
-        return new(best < 0 ? null : stats[best].Action, best < 0 ? null : stats[best].MeanFitness,
+        var result = new MctsResult(best < 0 ? null : stats[best].Action, best < 0 ? null : stats[best].MeanFitness,
             stats, completed, incomplete, nodes, actions, wins, losses, reason, clock.Elapsed);
+        diagnostics?.Finish(root, result);
+        return result;
     }
 
     private static Edge Select(Node node, double exploration, ref Pcg32 rng)

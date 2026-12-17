@@ -20,7 +20,10 @@ public static class InformationKey
         return true;
     }
 
-    public static string Create(CombatState s)
+    public static string Create(CombatState s) => CreateCore(s, null, null, false);
+
+    // Non-null maps are used exclusively for diagnostic projections.
+    internal static string CreateCore(CombatState s, int[]? canonicalToReal, int[]? realToCanonical, bool sortHand)
     {
         if (!Supports(s)) throw new ArgumentException("Unsupported information context", nameof(s));
         var b = new StringBuilder();
@@ -30,8 +33,9 @@ public static class InformationKey
         var p = s.Player;
         Add(p.Energy); Add(p.Stars); Add(p.Dexterity); Add(p.AttacksPlayedThisTurn);
         Add(p.CardsExhaustedThisTurn); Add(p.CardsExhaustedThisCombat); Add(p.HpLossEventsThisTurn); Add(p.HpLossEventsThisCombat);
-        for (int id = 0; id < s.EntityCount; id++)
+        for (int slot = 0; slot < s.EntityCount; slot++)
         {
+            int id = canonicalToReal == null ? slot : canonicalToReal[slot];
             if (!s.IsAlive(id)) { Add(0); continue; }
             var e = s.GetEntity(id); Add((int)e.Type); Add(e.DefinitionId); Add(e.OwnerId);
             switch (e.Type)
@@ -47,7 +51,18 @@ public static class InformationKey
             { bool exists = a.Exists(type); Add(exists ? 1 : 0); if (exists) Add(a.GetOrDefault(type)); }
         }
         foreach (var pile in Enum.GetValues<PileType>())
-            if (pile != PileType.Draw) Sequence(s.Pile(pile));
+            if (pile != PileType.Draw)
+            {
+                var values = s.Pile(pile);
+                if (realToCanonical == null) Sequence(values);
+                else
+                {
+                    var mapped = new int[values.Length];
+                    for (int i = 0; i < values.Length; i++) mapped[i] = realToCanonical[values[i]];
+                    if (sortHand && pile == PileType.Hand) Array.Sort(mapped);
+                    Sequence(mapped);
+                }
+            }
         // Draw membership is already encoded by card IDs and pile tags above.
         for (int i = 0; i < (int)EventType.Count; i++) Sequence(s.Subscribers((EventType)i));
         var d = s.PendingDecision;

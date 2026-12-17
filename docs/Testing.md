@@ -53,3 +53,9 @@ Two new facts: multi-decision replanning and deterministic replay/root preservat
 6.2b.2 user validated 237/237. 6.2c.1 adds six InformationSearchTests (243 expected): hidden key invariance and reveal separation, visible counter/attribute distinction, unique optimum and accounting, hidden-root search invariance, pending root and incomplete/cancelled samples. Run Release suite; no benchmark rerun required yet. Not compiled or run by author.
 
 6.2c.2: InformationPolicyTests covers both recommendation modes through a pending Burning Pact decision, accounting, root preservation, empty budget, action limit and invalid tree count. Expected 246 tests. Run --information --quick before full comparison.
+
+
+6.2c.2 validated by user: 246/246, archive D CSV.
+
+## 6.2c.3
+Five InformationDiagnosticsTests (251 expected): deterministic plain/timed/projected equivalence and root audit with duplicate-card draw outcomes, terminal/cutoff/cancelled/zero-budget accounting, separation of ID vs hand-order differences with discard/upgrade/attribute guards, exclusion of card ownership/listeners and suspended contexts, pending-root mean recommendation equivalence. Console also checks all three runs match (except elapsed time) and validates counter identities. Six primitive and eight full-search BDN cases (84 total); run only new cases and the full test suite. No SDK available to author; tests and BDN not executed locally. Quick smoke run precedes full diagnostic run. More realistic fights deferred; no claim that diagnostic equivalence implies safe semantic merging.

@@ -65,3 +65,9 @@ Evaluation-only harness, per-combat invariant CSV, four scenarios and five budge
 6.2b.2 validated by user: 237/237. Original and extended PIMC CSVs archived in history/6.2b. 6.2c.1 candidate: observation-branching root-sampled MCTS, exact restricted visible keys, six new tests (243 expected), no existing C# changes.
 
 6.2c.1 validated by user: 243/243. 6.2c.2 adds ISMCTS full policy modes and fresh-seed comparison experiment; three new test cases (246 expected). No changes to search algorithms or simulation. SDK unavailable; execution pending.
+
+
+6.2c.2 user validated 246/246 and supplied 224 D comparisons; raw CSV and summary archived in history/6.2c.2. ISMCTS improves with 30k iterations, but PIMC WorldMean 15x400 remains provisional practical baseline; no quality claim beyond these synthetic worlds.
+
+## 6.2c.3 candidate
+Add optional ISMCTS timing, tree-structure and sibling projection diagnostics; controlled opening and pending search-only experiment, three CSVs; isolated observation/sample/key and paired ISMCTS/PIMC BDN cases. Diagnostic projection does not normalize actual search keys or change UCT, RNG, budget accounting or legal actions. Five tests (251 expected), 14 new benchmarks (84 total). Core/GameData/other algorithms unchanged; SDK unavailable, validation pending. Larger scenarios deferred at user's request.

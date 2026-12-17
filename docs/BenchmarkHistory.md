@@ -22,3 +22,9 @@ Raw HTML and setup statistics in history/6.1b; normalized CSV in history/Benchma
 
 ## 6.1c validated
 Raw HTML and normalized setup statistics in history/6.1c; CSV in history/BenchmarkResults-6.1c.csv (allocated KB as reported, not exact bytes). 600 iterations: 6.358/7.175 ms; 10000: 105.049/117.244 ms. All completed. Three-enemy search samples include 2/600 and 6/10000 wins, not actual policy win rates. Gen2 collections at 10000; backing array hypothesis unprofiled.
+
+
+## 6.2c.2 policy comparison (validated)
+User-reported 224 D combats; raw data and summary in history/6.2c.2. These are policy elapsed times, not BenchmarkDotNet measurements. Weighted per-decision search time: WorldMean 15x400 57.35 ms vs ISMCTS Visits 6k 212.86 ms; WorldMean 5x6000 289.82 ms vs ISMCTS Visits 30k 1168.39 ms. Actual policy outcomes in archive. No new BDN measurements.
+
+6.2c.3: 14 new BDN cases (pending measurement): InformationPrimitiveBenchmarks Observe/Sample/Key (opening and pending, six cases), InformationSearchBenchmarks Information/WorldMean (opening and pending, 6k/30k, eight cases). MemoryDiagnoser, includes returned allocations; full-search measurements exclude observation capture, use seed 123, no telemetry. Record raw reports and setup lines. No invented measurements or normalized CSV rows before user data.

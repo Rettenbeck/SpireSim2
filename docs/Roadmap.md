@@ -11,8 +11,9 @@ Completed through 5.2g.3b: state, simulation, decisions, events, Ironclad, hando
 - 6.2b.1: PIMC root aggregation (validated: 234/234; known strategy-fusion limitation).
 - 6.2b.2: restricted pending selections and full policy comparison (validated: 237/237).
 - 6.2c.1: observation-branching root-sampled MCTS (validated: 243/243).
-- 6.2c.2: full policy comparison on fresh worlds, 6k/30k budgets and selected PIMC baselines (implemented, 246 expected tests; measurements pending).
+- 6.2c.2: full policy comparison on fresh worlds, 6k/30k budgets and selected PIMC baselines (validated: 246/246; D measurements archived).
+- 6.2c.3: opt-in ISMCTS cost, tree and observation fragmentation diagnostics; isolated allocation benchmarks (candidate, 251 expected; measurements pending). Decide optimizations from results before changing key or sampling.
 - 6.3a: exact state keys and transpositions; measure before semantic normalization.
 - 6.3b: quality/performance, rollout variants, alternative algorithms and profiling.
-- 5.3: Regent after first search milestone; obtain current reference data first.
+- 5.3: Regent after first search milestone; obtain current reference data first. Larger realistic search scenarios (enemy AI, bigger decks, relics) deferred until sufficient game functionality; keep current small reference scenarios for controlled comparisons.
 - Long-term possibilities: FutureExtensions.md. No commitment to implement speculative features.

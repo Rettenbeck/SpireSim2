@@ -1,6 +1,6 @@
 # Known issues and open assumptions
 ## P0 — current validation and assumptions
-- 3b validated by user: 205/205 for both variants. 6.1a candidate: 211 expected, local validation pending.
+- Engine 3b validated by user: 205/205 for both variants. Latest search validation 6.2c.2: 246/246; 6.2c.3 candidate, 251 expected.
 - Unmovable assumptions: zero gain does not consume; mid-turn additional stacks increase quota; replay is a separate execution. Evil Eye split applies Dexterity to each gain (not independently game-confirmed). Rage excluded explicitly. Replay tested in candidate; nested execution audit remains incomplete.
 - NextFreeAttack on free autoplay remains unconfirmed; current consumption retained. X and star payment rules confirmed. Additional cost/replay interactions require validation.
 - Character pools use player DefinitionId; 0 Ironclad, unregistered character returns empty (no generation). Regent pool not available. Workbook name sets audited, no live-game validation.
@@ -12,7 +12,7 @@
 - Dynamic absolute overrides now applied at resolution; targetless preview still uses hardcoded specialized IDs. Pillage/Hellraiser simple nested draw tested in candidate; more complex cases remain.
 - ExhaustBatch/Stoke snapshot IDs; reactions moving/deleting queued cards need tests. Direct creation in combat requires RegisterEntity. Status/Curse playability type-level only.
 - Enemy AI fixed attack; enemy/pet powers, Artifact, generic debuffs, full relic/potion coverage, atomic multiselect/random offers not implemented. Hologram and non-Ironclad prototype cards not live verified. Havoc empty draw, Brand no selectable card, exact rounding and temporary strength timing open.
-- Search hidden information, known order preservation, sampling and strategy fusion unresolved; 6.1a reference DFS intentionally uses perfect information.
+- Search only models restricted hidden information; automatic knowledge tracking and strategy fusion remain open. Perfect-information references intentionally use privileged information.
 
 ## P2 — performance
 Regular simulation 323.6 ns (5.2e.1) to 401.4 ns (5.2f.2); cause not profiled. Broad latest slowdown may include measurement environment. Compare same machine/build and profile before optimizing. All measured non-Clone paths 0 B after warmup, not guarantee for buffer growth or arbitrary states.
@@ -43,3 +43,6 @@ Restricted pending support now available for simple visible selections only; oth
 6.2c.1: observation keys omit future RNG and draw order, but rely on existing visibility assumptions. No automatic knowledge tracker, intermediate observation trace, or semantic ID normalization. Unsupported pending contexts use random rollout within search. Exact string keys and fresh samples allocate; throughput and memory unmeasured. No analytic strategy-fusion regression yet; current tests cover key separation, hidden-root invariance, deterministic optimum, pending root and cutoffs.
 
 6.2c.2: comparison uses equal requested iterations rather than equal time, no isolated allocation or peak-memory measurements. Fresh seeds reduce tuning bias but only eight actual worlds per scenario. Existing restricted observation assumptions unchanged.
+
+
+6.2c.3: previous D comparison shows ISMCTS improves from 6k to 30k but costs about 3.7–4.0x PIMC WorldMean per decision at the same requested iteration budgets. New diagnostics do not fix those costs. Projection equality is a deliberately narrow sibling-outcome comparison, not equivalence of actions, legal future transitions, information history, known top slots, RNG-consumption or shuffle order. Refuses pending/card-referencing contexts; does not merge discard/exhaust ordering, differing attributes or non-card identities. It cannot measure redundancy across distinct parent actions/histories or ID-dependent effects not represented by the restricted key. No change to key semantics in actual search; instrumentation/refactoring overhead and actual allocation costs await measurements. Terminal and cutoff behavior unchanged. No hard real-time equivalence for time-limited runs with diagnostics enabled.
