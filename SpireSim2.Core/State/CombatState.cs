@@ -13,6 +13,12 @@ public sealed class CombatState
     private readonly Buffer<int>[] piles=Enumerable.Range(0,6).Select(_=>new Buffer<int>()).ToArray();
     private Attributes[] attributes=Array.Empty<Attributes>();
     public int EntityCount=>entities.Count;
+    // These logical counts determine the next allocated typed slot, including
+    // historical slots of deleted entities. Capacity and unreachable contents
+    // are not part of the future logical state.
+    internal int CreatureSlotCount=>creatures.Count;
+    internal int CardSlotCount=>cards.Count;
+    internal int OwnedSlotCount(EntityType type)=>owned[(int)type].Count;
     public int PlayerId { get; private set; }=InvalidEntityId;
     public PlayerState Player;
     public int Turn;

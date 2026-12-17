@@ -28,6 +28,18 @@ public sealed class MonteCarloTreeSearch(CombatSimulator simulator)
     }
 
     public MctsResult Search(MctsRequest request, CancellationToken cancellationToken = default)
+        => SearchCore(request, cancellationToken, null);
+
+    public MctsExactStateReport SearchWithExactStateDiagnostics(MctsRequest request,
+        int maxTrackedNodes = 100_000, CancellationToken cancellationToken = default)
+    {
+        var diagnostics = new ExactStateDiagnosticsCollector(maxTrackedNodes);
+        var result = SearchCore(request, cancellationToken, diagnostics);
+        return new(result, diagnostics.Report());
+    }
+
+    private MctsResult SearchCore(MctsRequest request, CancellationToken cancellationToken,
+        ExactStateDiagnosticsCollector? diagnostics)
     {
         var limits = request.Limits;
         if (limits.Iterations < 0 || limits.MaxActions < 0 || limits.MaxTrajectoryActions < 0 ||
@@ -63,6 +75,7 @@ public sealed class MonteCarloTreeSearch(CombatSimulator simulator)
                 throw new InvalidOperationException("UCT evaluator must return finite fitness in [-1,1]");
             return value;
         }
+        diagnostics?.ObserveTreeNode(0, root, 0);
         if (root.Outcome != CombatOutcome.Ongoing)
             return new(null, Evaluate(root), [], 0, 0, 1, 0, 0, 0, MctsStopReason.TerminalRoot, clock.Elapsed) { BestFitness = request.CaptureBest ? Evaluate(root) : null };
 
@@ -139,6 +152,7 @@ public sealed class MonteCarloTreeSearch(CombatSimulator simulator)
                 simulator.ApplyAction(working, nodes[index].Action);
                 trace?.Add(nodes[index].Action);
                 actions++; depth++;
+                diagnostics?.ObserveTreeNode(index, working, depth);
             }
             // Stop on the first incomplete sample; never fabricate a reward or repeatedly select an unvisited cutoff.
             if (!fitness.HasValue) { incomplete++; break; }

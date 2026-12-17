@@ -24,6 +24,18 @@ public interface ISearchAlgorithm { SearchResult Search(SearchRequest request, C
 public sealed class DepthFirstSearch(CombatSimulator simulator) : ISearchAlgorithm
 {
     public SearchResult Search(SearchRequest request, CancellationToken cancellationToken = default)
+        => SearchCore(request, cancellationToken, null);
+
+    public DfsExactStateReport SearchWithExactStateDiagnostics(SearchRequest request,
+        int maxTrackedNodes = 100_000, CancellationToken cancellationToken = default)
+    {
+        var diagnostics = new ExactStateDiagnosticsCollector(maxTrackedNodes);
+        var result = SearchCore(request, cancellationToken, diagnostics);
+        return new(result, diagnostics.Report());
+    }
+
+    private SearchResult SearchCore(SearchRequest request, CancellationToken cancellationToken,
+        ExactStateDiagnosticsCollector? diagnostics)
     {
         var limits = request.Limits;
         if (limits.MaxDepth < 0 || limits.MaxDepth > 512 || limits.MaxActions < 0 || limits.TimeLimit < TimeSpan.Zero)
@@ -45,6 +57,7 @@ public sealed class DepthFirstSearch(CombatSimulator simulator) : ISearchAlgorit
         void Visit(CombatState state, int depth)
         {
             nodes++;
+            diagnostics?.Observe(state, depth);
             if (state.Outcome != CombatOutcome.Ongoing)
             {
                 terminals++;

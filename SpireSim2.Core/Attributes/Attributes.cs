@@ -7,6 +7,8 @@ public struct Attributes
 {
     private Attribute[]? items;
     public int Count { get; private set; }
+    // Used only for exact-world inspection; preserves insertion/swap-removal order.
+    internal readonly ReadOnlySpan<Attribute> Entries => items.AsSpan(0, Count);
     private int Find(AttributeType type) { for (int i=0;i<Count;i++) if(items![i].Type==type) return i; return -1; }
     public bool Exists(AttributeType type) => Find(type)>=0;
     public int GetOrDefault(AttributeType type) => GetOrDefault(type,0);

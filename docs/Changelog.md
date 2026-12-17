@@ -83,3 +83,9 @@ Representation-only compact visible integer keys with reusable lookup buffer, lo
 
 ## 6.2c.5 candidate
 Reusable world sampling for ISMCTS only. Shared exact permutation/RNG code for owned Sample and borrowed SampleInto, per-search state and draw scratch; FreshClone reference retained, PIMC stays fresh. Paired console/BDN comparison with compact key held fixed. 14 new test cases (276 expected), six new BDN cases (98 total). No Core/GameData changes and no semantic normalization. SDK absent; execution pending.
+
+## 6.2c.5 validation
+User verified 276/276 and 28 BDN cases, 12 paired results; archive history/6.2c.5. Exact match of 21 shared columns to 6.2c.4. Full reuse 15.1–20.6% time and 59.5–62.7% allocation reduction vs fresh.
+
+## 6.3a.1 / 6.3a.2 candidate
+User explicitly chose prerequisites and measurement before 6.3a.3. Privileged exact logical-world key with minimal internal read-only Core inspection, complete collision checks and no normalization. DFS/MCTS opt-in redundancy diagnostics, no pruning or merges, cap and depth accounting, positive control and D fixtures. 41 new cases (317 expected), four BDN cases (102 total). SDK unavailable, execution pending.

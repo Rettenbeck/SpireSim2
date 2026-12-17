@@ -1,0 +1,3 @@
+Scenario,WorldSeed,SearchSeed,Algorithm,Budget,MaxActions,Status,Fitness,RecommendationType,RecommendationCardId,RecommendationTargetId,TreeNodes,Actions,TerminalNodes,DepthCutoffs,CompletedIterations,IncompleteIterations,ObservedNodes,UniqueStates,DuplicateStates,SameDepthDuplicates,CrossDepthNewPairs,OngoingSameDepthDuplicates,TerminalDuplicates,UniqueStateDepthPairs,KeyIntegersStored,Truncated,PlainMs,InstrumentedMs,TrackingMs
+TargetSwap,42,,DFS,4,50000,BestFound,-1,EndTurn,-1,-1,167,166,27,80,,,167,125,42,42,0,40,2,125,15375,False,0.4841,1.252,0.7732
+TargetSwap,42,123,MCTS,600,307200,IterationLimit,-0.978030303030303,PlayCard,4,2,399,2545,52,,600,0,302,173,129,129,0,122,7,173,21268,False,7.5779,17.0914,1.0123
