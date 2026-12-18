@@ -107,7 +107,7 @@ internal static class ExactStateExperiment
         }
     }
 
-    private static CombatState TargetSwap(CombatSimulator sim)
+    internal static CombatState TargetSwap(CombatSimulator sim)
     {
         var root = new CombatState(42);
         root.CreateCreature(EntityType.Player, 0, 12);

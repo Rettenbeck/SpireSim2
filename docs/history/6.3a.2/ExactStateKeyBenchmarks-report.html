@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang='en'>
+<head>
+<meta charset='utf-8' />
+<title>ExactStateKeyBenchmarks-20261217-190740</title>
+
+<style type="text/css">
+	table { border-collapse: collapse; display: block; width: 100%; overflow: auto; }
+	td, th { padding: 6px 13px; border: 1px solid #ddd; text-align: right; }
+	tr { background-color: #fff; border-top: 1px solid #ccc; }
+	tr:nth-child(even) { background: #f8f8f8; }
+</style>
+</head>
+<body>
+<pre><code>
+BenchmarkDotNet v0.14.0, Windows 11 (10.0.26300.10251)
+Unknown processor
+.NET SDK 10.0.204
+  [Host]     : .NET 8.0.34 (8.0.3426.52217), X64 RyuJIT AVX2
+  DefaultJob : .NET 8.0.34 (8.0.3426.52217), X64 RyuJIT AVX2
+</code></pre>
+<pre><code></code></pre>
+
+<table>
+<thead><tr><th>Method</th><th>Pending</th><th>Mean</th><th>Error</th><th>StdDev</th><th>Gen0</th><th>Allocated</th>
+</tr>
+</thead><tbody><tr><td>Probe</td><td>False</td><td>587.5 ns</td><td>0.64 ns</td><td>0.53 ns</td><td>-</td><td>-</td>
+</tr><tr><td>Store</td><td>False</td><td>645.2 ns</td><td>1.33 ns</td><td>1.18 ns</td><td>0.4091</td><td>856 B</td>
+</tr><tr><td>Probe</td><td>True</td><td>624.7 ns</td><td>0.72 ns</td><td>0.67 ns</td><td>-</td><td>-</td>
+</tr><tr><td>Store</td><td>True</td><td>692.8 ns</td><td>2.09 ns</td><td>1.75 ns</td><td>0.4511</td><td>944 B</td>
+</tr></tbody></table>
+</body>
+</html>

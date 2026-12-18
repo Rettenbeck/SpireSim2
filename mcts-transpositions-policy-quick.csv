@@ -1,0 +1,5 @@
+Scenario,WorldSeed,SearchSeed,BudgetKind,Budget,Mode,Outcome,Fitness,Hp,ActualActions,Turns,Searches,SearchActions,CompletedIterations,IncompleteIterations,BudgetStops,MissingRecommendation,SearchMs,ElapsedMs,KeyHits,KeyLookups,StateNodes
+D,50,123,Iterations,600,Graph,Defeat,-1,0,6,4,6,43510,3600,0,0,False,242.6376,247.1856,199,3510,3317
+D,50,123,Iterations,600,Tree,Defeat,-1,0,5,4,5,32607,3000,0,0,False,157.5405,157.6923,,,
+D,50,123,Milliseconds,25,Graph,Defeat,-1,0,6,4,6,30183,4254,3,6,False,151.3665,151.6798,132,2439,2313
+D,50,123,Milliseconds,25,Tree,Defeat,-1,0,5,4,5,30368,4838,2,5,False,125.113,125.3399,,,

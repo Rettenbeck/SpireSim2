@@ -24,18 +24,28 @@ public interface ISearchAlgorithm { SearchResult Search(SearchRequest request, C
 public sealed class DepthFirstSearch(CombatSimulator simulator) : ISearchAlgorithm
 {
     public SearchResult Search(SearchRequest request, CancellationToken cancellationToken = default)
-        => SearchCore(request, cancellationToken, null);
+        => SearchCore(request, cancellationToken, null, null);
 
     public DfsExactStateReport SearchWithExactStateDiagnostics(SearchRequest request,
         int maxTrackedNodes = 100_000, CancellationToken cancellationToken = default)
     {
         var diagnostics = new ExactStateDiagnosticsCollector(maxTrackedNodes);
-        var result = SearchCore(request, cancellationToken, diagnostics);
+        var result = SearchCore(request, cancellationToken, diagnostics, null);
         return new(result, diagnostics.Report());
     }
 
+    // Explicit opt-in; Search and the diagnostic reference never prune.
+    // Pure, deterministic state-based evaluator required (as for ordinary DFS).
+    public DfsTranspositionReport SearchWithTranspositions(SearchRequest request,
+        int maxEntries = 100_000, CancellationToken cancellationToken = default)
+    {
+        var table = new DfsTranspositionTable(maxEntries);
+        var result = SearchCore(request, cancellationToken, null, table);
+        return new(result, table.Report());
+    }
+
     private SearchResult SearchCore(SearchRequest request, CancellationToken cancellationToken,
-        ExactStateDiagnosticsCollector? diagnostics)
+        ExactStateDiagnosticsCollector? diagnostics, DfsTranspositionTable? table)
     {
         var limits = request.Limits;
         if (limits.MaxDepth < 0 || limits.MaxDepth > 512 || limits.MaxActions < 0 || limits.TimeLimit < TimeSpan.Zero)
@@ -72,6 +82,10 @@ public sealed class DepthFirstSearch(CombatSimulator simulator) : ISearchAlgorit
             }
             if (Stop()) { stopped = true; return; }
             if (depth == limits.MaxDepth) { cutoffs++; return; }
+            // Terminal and depth-cutoff nodes are cheap; don't key/cache them.
+            DfsTranspositionTable.Ticket? ticket = null;
+            if (table != null && table.TrySkipOrReserve(state, limits.MaxDepth - depth, out ticket))
+                return;
             var buffer = buffers[depth] ??= new CombatAction[32];
             int count = simulator.GetLegalActions(state, buffer);
             if (count == 0) throw new InvalidOperationException("Ongoing state has no legal decisions");
@@ -82,15 +96,19 @@ public sealed class DepthFirstSearch(CombatSimulator simulator) : ISearchAlgorit
             }
             for (int i = 0; i < count; i++)
             {
-                if (Stop() || actions >= limits.MaxActions) { stopped = true; return; }
+                if (Stop() || actions >= limits.MaxActions) { stopped = true; break; }
                 var child = states[depth + 1] ??= new CombatState();
                 child.CopyFrom(state);
                 path[depth] = buffer[i];
                 simulator.ApplyAction(child, buffer[i]);
                 actions++;
                 Visit(child, depth + 1);
-                if (stopped) return;
+                if (stopped) break;
             }
+            // A depth cutoff is a fully investigated *bounded* continuation.
+            // Global action/time/cancellation interruption is not; abandon
+            // every interrupted ancestor reservation while unwinding.
+            if (ticket.HasValue) table!.Finish(ticket.Value, !stopped);
         }
         Visit(root, 0);
         var status = best is null ? SearchStatus.NoTerminalFound :

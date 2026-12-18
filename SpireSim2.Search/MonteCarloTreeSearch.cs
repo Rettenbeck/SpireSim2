@@ -30,6 +30,10 @@ public sealed class MonteCarloTreeSearch(CombatSimulator simulator)
     public MctsResult Search(MctsRequest request, CancellationToken cancellationToken = default)
         => SearchCore(request, cancellationToken, null);
 
+    public MctsTranspositionReport SearchWithTranspositions(MctsRequest request,
+        int maxEntries = 100_000, CancellationToken cancellationToken = default)
+        => new TranspositionMonteCarloTreeSearch(simulator).Search(request, maxEntries, cancellationToken);
+
     public MctsExactStateReport SearchWithExactStateDiagnostics(MctsRequest request,
         int maxTrackedNodes = 100_000, CancellationToken cancellationToken = default)
     {

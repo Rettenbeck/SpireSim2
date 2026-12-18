@@ -15,8 +15,9 @@ Completed through 5.2g.3b: state, simulation, decisions, events, Ironclad, hando
 - 6.2c.3: opt-in ISMCTS cost, tree and observation fragmentation diagnostics; isolated allocation benchmarks (validated: 251/251; diagnostics and 14 BDN cases archived).
 - 6.2c.4: exact compact observation key with reusable lookup scratch and collision-checked owned payloads, original string path as reference (validated: 262/262; paired measurements archived).
 - 6.2c.5: reusable ISMCTS world sampling, same determinization and RNG, fresh-clone reference retained (validated: 276/276; paired measurements archived).
-- 6.3a.1/6.3a.2: privileged exact-world identity and opt-in deterministic DFS/MCTS diagnostics (candidate: 317 expected). User chose measure before merging.
-- 6.3a.3: based on diagnostic data, investigate optional deterministic DFS transposition table; keep reference; depth limits, terminal/cutoff semantics and cycles require audit. No automatic ISMCTS merging. Semantic normalization later only after separate evidence.
+- 6.3a.1/6.3a.2: privileged exact-world identity and opt-in deterministic DFS/MCTS diagnostics (validated: 317/317; exact duplication measurements archived).
+- 6.3a.3: optional deterministic DFS completed bounded-subtree table (validated: 340/340). Same exact state + remaining depth, no incomplete entries, preserve reference. Real savings workload-dependent, keep opt-in.
+- 6.3a.4: deterministic MCTS exact state/depth graph, separate edge visits/value from shared state arrivals and outgoing policy (candidate: 356 expected). Retain reference, compare quality against exact small oracles and fixed iterations/time/full combats. No ISMCTS merging. Semantic normalization later only after separate evidence.
 - 6.3b: quality/performance, rollout variants, alternative algorithms and profiling.
 - 5.3: Regent after first search milestone; obtain current reference data first. Larger realistic search scenarios (enemy AI, bigger decks, relics) deferred until sufficient game functionality; keep current small reference scenarios for controlled comparisons.
 - Long-term possibilities: FutureExtensions.md. No commitment to implement speculative features.

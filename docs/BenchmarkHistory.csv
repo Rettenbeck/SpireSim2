@@ -313,3 +313,15 @@ Phase,Benchmark,Cards,MeanNs,AllocatedBytes
 6.2c.5,InformationSearchBenchmarks.InformationClone.Pending.30000,,680790000.0,149149450
 6.2c.5,InformationSearchBenchmarks.InformationString.Pending.30000,,1389620000.0,687981199
 6.2c.5,InformationSearchBenchmarks.WorldMean.Pending.30000,,364600000.0,10548675
+6.3a.2,ExactStateKeyBenchmarks.Probe.Opening,,587.5,0
+6.3a.2,ExactStateKeyBenchmarks.Store.Opening,,645.2,856
+6.3a.2,ExactStateKeyBenchmarks.Probe.Pending,,624.7,0
+6.3a.2,ExactStateKeyBenchmarks.Store.Pending,,692.8,944
+6.3a.3,DfsTranspositionBenchmarks.Plain.DOpening4,,1581940.0,18995
+6.3a.3,DfsTranspositionBenchmarks.Transpositions.DOpening4,,1743720.0,409139
+6.3a.3,DfsTranspositionBenchmarks.Plain.DOpening6,,46070510.0,28375
+6.3a.3,DfsTranspositionBenchmarks.Transpositions.DOpening6,,44977200.0,8998646
+6.3a.3,DfsTranspositionBenchmarks.Plain.TargetSwap4,,92930.0,12042
+6.3a.3,DfsTranspositionBenchmarks.Transpositions.TargetSwap4,,115540.0,46213
+6.3a.3,DfsTranspositionBenchmarks.Plain.TargetSwap8,,1909930.0,23706
+6.3a.3,DfsTranspositionBenchmarks.Transpositions.TargetSwap8,,555630.0,177582

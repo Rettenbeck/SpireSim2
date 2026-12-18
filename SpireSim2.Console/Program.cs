@@ -1,6 +1,9 @@
 using SpireSim2.Core;
 using SpireSim2.GameData;
 using SpireSim2.Search;
+if(args.Contains("--mcts-transpositions")) { MctsTranspositionExperiment.Run(args); return; }
+if(args.Contains("--mcts-transposition-policy")) { MctsTranspositionExperiment.RunPolicy(args); return; }
+if(args.Contains("--dfs-transpositions")) { DfsTranspositionExperiment.Run(args); return; }
 if(args.Contains("--exact-state-diagnostics")) { ExactStateExperiment.Run(args); return; }
 if(args.Contains("--information-sampling-comparison")) { InformationSamplingComparisonExperiment.Run(args); return; }
 if(args.Contains("--information-key-comparison")) { InformationKeyComparisonExperiment.Run(args); return; }

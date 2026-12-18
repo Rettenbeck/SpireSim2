@@ -89,3 +89,15 @@ User verified 276/276 and 28 BDN cases, 12 paired results; archive history/6.2c.
 
 ## 6.3a.1 / 6.3a.2 candidate
 User explicitly chose prerequisites and measurement before 6.3a.3. Privileged exact logical-world key with minimal internal read-only Core inspection, complete collision checks and no normalization. DFS/MCTS opt-in redundancy diagnostics, no pruning or merges, cap and depth accounting, positive control and D fixtures. 41 new cases (317 expected), four BDN cases (102 total). SDK unavailable, execution pending.
+
+## 6.3a.1/6.3a.2 validation
+User verified 317/317, four BDN cases, 25 diagnostics + 193 depth rows. TargetSwap depth8 85.4% duplicate, D MCTS 30k 29.2%; exact key warmed probe 0 B. Raw archive history/6.3a.2. User approved deterministic DFS table.
+
+## 6.3a.3 candidate
+Optional per-call exact bounded DFS completed-subtree table (remaining depth in key, frame-local reservation, cap, discard global interruption). Preserve plain reference and diagnostic traversal; no leaf keying, score/path caching or core/MCTS/ISMCTS changes. Paired replay/equality experiment, 23 new tests (340 expected), eight BDN cases (110 total). No SDK, execution pending.
+
+## 6.3a.3 validation
+User verified 340/340; all 15 paired statuses/fitness/paths agree. Eight BDN cases and CSV archived in history/6.3a.3. D depth6 simulated actions -23.02%; DOpening6 ~2.37% faster with 317x allocation, TargetSwap8 3.44x faster, two shallow cases slower. Keep DFS opt-in; user approved 6.3a.4.
+
+## 6.3a.4 candidate
+Optional fixed-world MCTS layered exact-state graph, separate local incoming edge visits/reward and shared outgoing state policy. Lookup only first traversal per edge, depth key, cap fallback, actual-path backup, no caching of CombatStates or terminal results, zero cap control. Baseline MCTS, DFS, information algorithms and Core/GameData unchanged. 16 new tests (356 expected), 12 BDN cases (122 total), exact small oracle, full fixed-time/iteration search and D policy comparisons. SDK unavailable; execution pending.

@@ -1,0 +1,5 @@
+Phase,Benchmark,Cards,MeanNs,AllocatedBytes
+6.3a.2,ExactStateKeyBenchmarks.Probe.Opening,,587.5,0
+6.3a.2,ExactStateKeyBenchmarks.Store.Opening,,645.2,856
+6.3a.2,ExactStateKeyBenchmarks.Probe.Pending,,624.7,0
+6.3a.2,ExactStateKeyBenchmarks.Store.Pending,,692.8,944

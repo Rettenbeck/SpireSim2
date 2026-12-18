@@ -1,0 +1,5 @@
+Scenario,WorldSeed,SearchSeed,BudgetKind,Budget,Mode,Completed,Incomplete,Nodes,Actions,Wins,Losses,StopReason,Recommendation,MeanFitness,BestFitness,BestPathLength,ElapsedMs,ExpandedNodes,AllocatedEdges,LinkedEdges,KeyLookups,KeyHits,TableEntries,UnindexedNodes,SharedNodes,MaxIncomingEdges,StoredKeyIntegers,TreeActions,RolloutActions,RolloutCalls,NodeVisits,EdgeVisits
+TargetSwap,42,123,Iterations,600,Graph,600,0,258,2548,2,598,IterationLimit,PlayCard:3:1,-0.9887820512820512,0.16666666666666666,17,10.4582,132,463,380,380,123,257,0,62,6,31556,2123,425,172,2723,2123
+TargetSwap,42,123,Iterations,600,Tree,600,0,399,2545,2,598,IterationLimit,PlayCard:4:2,-0.978030303030303,0.25,14,8.571,,,,,,,,,,,,,,,
+TargetSwap,42,123,Milliseconds,25,Graph,1309,0,352,5676,5,1304,TimeLimit,PlayCard:4:1,-0.9890829694323144,0.25,14,25.1817,179,567,524,524,173,351,0,87,6,42876,5132,544,219,6441,5132
+TargetSwap,42,123,Milliseconds,25,Tree,1402,1,1010,6054,4,1398,TimeLimit,PlayCard:4:2,-0.9820075757575758,0.25,14,25.0063,,,,,,,,,,,,,,,
