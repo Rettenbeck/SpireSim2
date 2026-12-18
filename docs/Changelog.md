@@ -101,3 +101,9 @@ User verified 340/340; all 15 paired statuses/fitness/paths agree. Eight BDN cas
 
 ## 6.3a.4 candidate
 Optional fixed-world MCTS layered exact-state graph, separate local incoming edge visits/reward and shared outgoing state policy. Lookup only first traversal per edge, depth key, cap fallback, actual-path backup, no caching of CombatStates or terminal results, zero cap control. Baseline MCTS, DFS, information algorithms and Core/GameData unchanged. 16 new tests (356 expected), 12 BDN cases (122 total), exact small oracle, full fixed-time/iteration search and D policy comparisons. SDK unavailable; execution pending.
+
+## 6.3a.4 validation
+User verified 356/356 and 256 oracle, 120 single-search, 64 policy rows, 12 BDN cases. All 128 oracle regrets agree. D 30k graph 9.29% hits of first-edge lookups, similar work, BDN 11–14% slower in D and ~7.4x allocation at 30k. 100ms D actual policy 5/8 vs 7/8 wins, small sample. Raw archive history/6.3a.4. Keep both transposition algorithms optional, revisit with larger realistic content and measurements per user.
+
+## 6.3b.1 candidate
+Isolated opt-in deterministic tree rollout action bias: Uniform reference, Weighted 4:1 over voluntary EndTurn, Mixed per-decision 50/50; forced/pending retain exact Uniform RNG. Lightweight integer sampler, no new state/heuristics, preserve simulator, evaluator, UCT and other search algorithms. 29 new tests (385 expected), 21 BDN cases (143 total); standalone, exact-oracle, single-search, 384 actual C/D combat measurements. SDK unavailable; execution pending.

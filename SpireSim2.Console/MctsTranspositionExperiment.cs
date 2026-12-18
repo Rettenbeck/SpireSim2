@@ -98,7 +98,7 @@ internal static class MctsTranspositionExperiment
         System.Console.WriteLine($"CSV: mcts-transpositions-quality{suffix}.csv, mcts-transpositions-search{suffix}.csv");
     }
 
-    private static CombatState Small(CombatSimulator sim)
+    internal static CombatState Small(CombatSimulator sim)
     {
         var root = new CombatState(42);
         root.CreateCreature(EntityType.Player, 0, 1);

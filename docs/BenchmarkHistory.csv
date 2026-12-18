@@ -325,3 +325,15 @@ Phase,Benchmark,Cards,MeanNs,AllocatedBytes
 6.3a.3,DfsTranspositionBenchmarks.Transpositions.TargetSwap4,,115540.0,46213
 6.3a.3,DfsTranspositionBenchmarks.Plain.TargetSwap8,,1909930.0,23706
 6.3a.3,DfsTranspositionBenchmarks.Transpositions.TargetSwap8,,555630.0,177582
+6.3a.4,MctsTranspositionBenchmarks.Tree.DOpening.6000,,69320000.0,1323684
+6.3a.4,MctsTranspositionBenchmarks.Graph.DOpening.6000,,78370000.0,7285524
+6.3a.4,MctsTranspositionBenchmarks.Tree.DOpening.30000,,358370000.0,5256161
+6.3a.4,MctsTranspositionBenchmarks.Graph.DOpening.30000,,407140000.0,38753659
+6.3a.4,MctsTranspositionBenchmarks.Tree.DPending.6000,,71100000.0,2634179
+6.3a.4,MctsTranspositionBenchmarks.Graph.DPending.6000,,80180000.0,8308244
+6.3a.4,MctsTranspositionBenchmarks.Tree.DPending.30000,,360200000.0,5256366
+6.3a.4,MctsTranspositionBenchmarks.Graph.DPending.30000,,401650000.0,38605660
+6.3a.4,MctsTranspositionBenchmarks.Tree.TargetSwap.6000,,12260000.0,335432
+6.3a.4,MctsTranspositionBenchmarks.Graph.TargetSwap.6000,,17500000.0,521124
+6.3a.4,MctsTranspositionBenchmarks.Tree.TargetSwap.30000,,123670000.0,335493
+6.3a.4,MctsTranspositionBenchmarks.Graph.TargetSwap.30000,,155480000.0,608717

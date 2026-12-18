@@ -7,8 +7,18 @@ public readonly record struct RolloutResult(RolloutStatus Status, double? Fitnes
 
 // One workspace per worker; not thread-safe. No references to the working state escape.
 // Samples legal decisions, not hidden worlds. The supplied root's simulation RNGs are preserved.
-public sealed class RandomRollout(CombatSimulator simulator)
+public sealed class RandomRollout
 {
+    private readonly CombatSimulator simulator;
+    private readonly RolloutStrategy strategy;
+    public RandomRollout(CombatSimulator simulator) : this(simulator, RolloutStrategy.Uniform) { }
+
+    public RandomRollout(CombatSimulator simulator, RolloutStrategy strategy)
+    {
+        this.simulator = simulator;
+        this.strategy = RolloutActionSelection.Validate(strategy);
+    }
+
     private readonly CombatState working = new();
     private CombatAction[] buffer = new CombatAction[32];
 
@@ -32,7 +42,10 @@ public sealed class RandomRollout(CombatSimulator simulator)
                 buffer = new CombatAction[count];
                 simulator.GetLegalActions(working, buffer);
             }
-            var action = buffer[searchRng.NextInt(count)];
+            // Keep the original uniform fast path (including RNG for forced actions).
+            int index = strategy == RolloutStrategy.Uniform ? searchRng.NextInt(count)
+                : RolloutActionSelection.Select(buffer.AsSpan(0, count), strategy, ref searchRng);
+            var action = buffer[index];
             simulator.ApplyAction(working, action);
             trace?.Add(action);
             actions++;

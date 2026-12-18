@@ -30,6 +30,11 @@ public sealed class MonteCarloTreeSearch(CombatSimulator simulator)
     public MctsResult Search(MctsRequest request, CancellationToken cancellationToken = default)
         => SearchCore(request, cancellationToken, null);
 
+    // Explicit opt-in; all other search entry points/algorithms use Uniform.
+    public MctsResult SearchWithRolloutStrategy(MctsRequest request, RolloutStrategy strategy,
+        CancellationToken cancellationToken = default)
+        => SearchCore(request, cancellationToken, null, strategy);
+
     public MctsTranspositionReport SearchWithTranspositions(MctsRequest request,
         int maxEntries = 100_000, CancellationToken cancellationToken = default)
         => new TranspositionMonteCarloTreeSearch(simulator).Search(request, maxEntries, cancellationToken);
@@ -43,7 +48,7 @@ public sealed class MonteCarloTreeSearch(CombatSimulator simulator)
     }
 
     private MctsResult SearchCore(MctsRequest request, CancellationToken cancellationToken,
-        ExactStateDiagnosticsCollector? diagnostics)
+        ExactStateDiagnosticsCollector? diagnostics, RolloutStrategy strategy = RolloutStrategy.Uniform)
     {
         var limits = request.Limits;
         if (limits.Iterations < 0 || limits.MaxActions < 0 || limits.MaxTrajectoryActions < 0 ||
@@ -56,7 +61,7 @@ public sealed class MonteCarloTreeSearch(CombatSimulator simulator)
         var clock = Stopwatch.StartNew();
         var nodes = new List<Node> { new() { Parent = -1 } };
         var working = new CombatState();
-        var rollout = new RandomRollout(simulator);
+        var rollout = new RandomRollout(simulator, strategy);
         var buffer = new CombatAction[32];
         var rng = new Pcg32(request.Seed, 17);
         var trace = request.CaptureBest ? new List<CombatAction>() : null;
