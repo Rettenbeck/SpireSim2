@@ -1,0 +1,10 @@
+Scenario,Strategy,Samples,Actions,Turns,Wins,Losses,Incomplete,FitnessSum,HpSum
+A,Uniform,256,4769,1424,256,0,0,202.3624999999999,16189
+A,Weighted,256,4519,1056,256,0,0,229.5499999999999,18364
+A,Mixed,256,4732,1268,256,0,0,215.79999999999993,17264
+DOpening,Uniform,256,4900,1238,0,256,0,-256,0
+DOpening,Weighted,256,6154,1358,2,254,0,-253.9,8
+DOpening,Mixed,256,5387,1286,0,256,0,-256,0
+DPending,Uniform,256,5082,1260,0,256,0,-256,0
+DPending,Weighted,256,5976,1339,0,256,0,-256,0
+DPending,Mixed,256,5456,1290,0,256,0,-256,0

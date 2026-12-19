@@ -1,6 +1,8 @@
 using SpireSim2.Core;
 using SpireSim2.GameData;
 using SpireSim2.Search;
+if(args.Contains("--rollout-weights")) { RolloutWeightExperiment.Run(args); return; }
+if(args.Contains("--rollout-weight-policy")) { RolloutWeightExperiment.RunPolicy(args); return; }
 if(args.Contains("--rollout-strategies")) { RolloutStrategyExperiment.Run(args); return; }
 if(args.Contains("--rollout-strategy-policy")) { RolloutStrategyExperiment.RunPolicy(args); return; }
 if(args.Contains("--mcts-transpositions")) { MctsTranspositionExperiment.Run(args); return; }

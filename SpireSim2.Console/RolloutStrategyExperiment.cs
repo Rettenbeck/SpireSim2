@@ -19,7 +19,7 @@ internal static class RolloutStrategyExperiment
             yield return Strategies[(start + i * step) % Strategies.Length];
     }
 
-    private static CombatState Create(CombatSimulator sim, string scenario, ulong worldSeed)
+    internal static CombatState Create(CombatSimulator sim, string scenario, ulong worldSeed)
     {
         if (scenario is "D" or "DPending") return InformationDiagnosticsExperiment.Create(sim, worldSeed, scenario == "DPending");
         var (enemies, hp) = scenario switch

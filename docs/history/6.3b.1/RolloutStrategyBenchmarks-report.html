@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang='en'>
+<head>
+<meta charset='utf-8' />
+<title>RolloutStrategyBenchmarks-20261218-212610</title>
+
+<style type="text/css">
+	table { border-collapse: collapse; display: block; width: 100%; overflow: auto; }
+	td, th { padding: 6px 13px; border: 1px solid #ddd; text-align: right; }
+	tr { background-color: #fff; border-top: 1px solid #ccc; }
+	tr:nth-child(even) { background: #f8f8f8; }
+</style>
+</head>
+<body>
+<pre><code>
+BenchmarkDotNet v0.14.0, Windows 11 (10.0.26300.10251)
+Unknown processor
+.NET SDK 10.0.204
+  [Host]     : .NET 8.0.34 (8.0.3426.52217), X64 RyuJIT AVX2
+  DefaultJob : .NET 8.0.34 (8.0.3426.52217), X64 RyuJIT AVX2
+</code></pre>
+<pre><code></code></pre>
+
+<table>
+<thead><tr><th>Method</th><th>Scenario</th><th>Mean</th><th>Error</th><th>StdDev</th><th>Ratio</th><th>Allocated</th><th>Alloc Ratio</th>
+</tr>
+</thead><tbody><tr><td>Uniform</td><td>A</td><td>9.875 &mu;s</td><td>0.0157 &mu;s</td><td>0.0123 &mu;s</td><td>1.00</td><td>-</td><td>NA</td>
+</tr><tr><td>Weighted</td><td>A</td><td>8.784 &mu;s</td><td>0.0307 &mu;s</td><td>0.0256 &mu;s</td><td>0.89</td><td>-</td><td>NA</td>
+</tr><tr><td>Mixed</td><td>A</td><td>9.725 &mu;s</td><td>0.0833 &mu;s</td><td>0.0779 &mu;s</td><td>0.98</td><td>-</td><td>NA</td>
+</tr><tr><td>Uniform</td><td>DOpening</td><td>11.319 &mu;s</td><td>0.0698 &mu;s</td><td>0.0653 &mu;s</td><td>1.00</td><td>-</td><td>NA</td>
+</tr><tr><td>Weighted</td><td>DOpening</td><td>13.264 &mu;s</td><td>0.0156 &mu;s</td><td>0.0131 &mu;s</td><td>1.17</td><td>-</td><td>NA</td>
+</tr><tr><td>Mixed</td><td>DOpening</td><td>12.478 &mu;s</td><td>0.0180 &mu;s</td><td>0.0160 &mu;s</td><td>1.10</td><td>-</td><td>NA</td>
+</tr><tr><td>Uniform</td><td>DPending</td><td>11.419 &mu;s</td><td>0.0101 &mu;s</td><td>0.0094 &mu;s</td><td>1.00</td><td>-</td><td>NA</td>
+</tr><tr><td>Weighted</td><td>DPending</td><td>12.896 &mu;s</td><td>0.0098 &mu;s</td><td>0.0087 &mu;s</td><td>1.13</td><td>-</td><td>NA</td>
+</tr><tr><td>Mixed</td><td>DPending</td><td>12.015 &mu;s</td><td>0.0130 &mu;s</td><td>0.0122 &mu;s</td><td>1.05</td><td>-</td><td>NA</td>
+</tr></tbody></table>
+</body>
+</html>

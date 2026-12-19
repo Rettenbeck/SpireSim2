@@ -107,3 +107,9 @@ User verified 356/356 and 256 oracle, 120 single-search, 64 policy rows, 12 BDN 
 
 ## 6.3b.1 candidate
 Isolated opt-in deterministic tree rollout action bias: Uniform reference, Weighted 4:1 over voluntary EndTurn, Mixed per-decision 50/50; forced/pending retain exact Uniform RNG. Lightweight integer sampler, no new state/heuristics, preserve simulator, evaluator, UCT and other search algorithms. 29 new tests (385 expected), 21 BDN cases (143 total); standalone, exact-oracle, single-search, 384 actual C/D combat measurements. SDK unavailable; execution pending.
+
+## 6.3b.1 validation
+User verified 385/385 and all six result files plus setup output, archived history/6.3b.1. Weighted4 D direct wins 73 vs6, 30k MCTS winning samples 742 vs72, full D policy 62/64 vs28/64 wins (600 14/16 vs0, 25ms 16/16 vs2). BDN +10–18% time, mainly more simulated actions; no material allocation increase, direct warmed 0 B. Historical Uniform 128/24/16 pairs identical on deterministic fields. User approved weight sensitivity.
+
+## 6.3b.2 candidate
+Configurable positive integer voluntary EndTurn bias; w=1 exact Uniform, w=4 exact Weighted, legacy Mixed preserved. Study 1/2/4/8/16 on old and new world seeds, 100/600/6000 and timed single search, 100/600/25ms actual C/D policy plus optional separate 6k/100ms extension. Root/first-search winning-sample diagnostics for sparse reward hypothesis. No changes to Core/GameData, UCT/evaluation or information/graph search. 36 new cases (421 expected), 25 BDN (168 overall), SDK unavailable; execution pending.

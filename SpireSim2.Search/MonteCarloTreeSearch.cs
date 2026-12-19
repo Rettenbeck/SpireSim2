@@ -30,10 +30,17 @@ public sealed class MonteCarloTreeSearch(CombatSimulator simulator)
     public MctsResult Search(MctsRequest request, CancellationToken cancellationToken = default)
         => SearchCore(request, cancellationToken, null);
 
-    // Explicit opt-in; all other search entry points/algorithms use Uniform.
+    // Explicit opt-in; default Search and other algorithms use Uniform.
     public MctsResult SearchWithRolloutStrategy(MctsRequest request, RolloutStrategy strategy,
         CancellationToken cancellationToken = default)
         => SearchCore(request, cancellationToken, null, strategy);
+
+    // Vary only the voluntary EndTurn bias. Weight 1 is Uniform; weight 4
+    // is the unchanged 6.3b.1 Weighted policy. Positive integer weights only.
+    public MctsResult SearchWithRolloutWeight(MctsRequest request, int cardActionWeight,
+        CancellationToken cancellationToken = default)
+        => SearchCore(request, cancellationToken, null,
+            RolloutActionSelection.StrategyForWeight(cardActionWeight), cardActionWeight);
 
     public MctsTranspositionReport SearchWithTranspositions(MctsRequest request,
         int maxEntries = 100_000, CancellationToken cancellationToken = default)
@@ -48,7 +55,8 @@ public sealed class MonteCarloTreeSearch(CombatSimulator simulator)
     }
 
     private MctsResult SearchCore(MctsRequest request, CancellationToken cancellationToken,
-        ExactStateDiagnosticsCollector? diagnostics, RolloutStrategy strategy = RolloutStrategy.Uniform)
+        ExactStateDiagnosticsCollector? diagnostics, RolloutStrategy strategy = RolloutStrategy.Uniform,
+        int cardActionWeight = RolloutActionSelection.ReferenceWeight)
     {
         var limits = request.Limits;
         if (limits.Iterations < 0 || limits.MaxActions < 0 || limits.MaxTrajectoryActions < 0 ||
@@ -61,7 +69,7 @@ public sealed class MonteCarloTreeSearch(CombatSimulator simulator)
         var clock = Stopwatch.StartNew();
         var nodes = new List<Node> { new() { Parent = -1 } };
         var working = new CombatState();
-        var rollout = new RandomRollout(simulator, strategy);
+        var rollout = new RandomRollout(simulator, strategy, cardActionWeight);
         var buffer = new CombatAction[32];
         var rng = new Pcg32(request.Seed, 17);
         var trace = request.CaptureBest ? new List<CombatAction>() : null;

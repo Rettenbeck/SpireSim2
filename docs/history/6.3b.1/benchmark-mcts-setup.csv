@@ -1,0 +1,13 @@
+Scenario,Strategy,Iterations,Actions,Wins,Losses,Incomplete,BestFitness,StopReason
+DOpening,Uniform,6000,115378,2,5998,0,0.075,IterationLimit
+DOpening,Weighted,6000,134930,31,5969,0,0.1625,IterationLimit
+DOpening,Mixed,6000,123961,4,5996,0,0.1,IterationLimit
+DOpening,Uniform,30000,577335,7,29993,0,0.075,IterationLimit
+DOpening,Weighted,30000,667471,122,29878,0,0.2375,IterationLimit
+DOpening,Mixed,30000,617815,38,29962,0,0.2,IterationLimit
+DPending,Uniform,6000,116436,3,5997,0,0.0625,IterationLimit
+DPending,Weighted,6000,135640,10,5990,0,0.125,IterationLimit
+DPending,Mixed,6000,125659,2,5998,0,0.125,IterationLimit
+DPending,Uniform,30000,583928,10,29990,0,0.1375,IterationLimit
+DPending,Weighted,30000,669590,81,29919,0,0.2125,IterationLimit
+DPending,Mixed,30000,623500,20,29980,0,0.1375,IterationLimit

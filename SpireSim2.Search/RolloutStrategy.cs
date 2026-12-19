@@ -8,17 +8,27 @@ public enum RolloutStrategy { Uniform, Weighted, Mixed }
 
 internal static class RolloutActionSelection
 {
+    internal const int ReferenceWeight = 4;
+    internal static int ValidateWeight(int cardActionWeight) => cardActionWeight > 0
+        ? cardActionWeight : throw new ArgumentOutOfRangeException(nameof(cardActionWeight));
+
+    // Weight one is deliberately the exact Uniform path, not a remapped
+    // weighted ticket draw (even if EndTurn is not the first legal action).
+    internal static RolloutStrategy StrategyForWeight(int cardActionWeight) =>
+        ValidateWeight(cardActionWeight) == 1 ? RolloutStrategy.Uniform : RolloutStrategy.Weighted;
+
     internal static RolloutStrategy Validate(RolloutStrategy strategy) =>
         strategy is RolloutStrategy.Uniform or RolloutStrategy.Weighted or RolloutStrategy.Mixed
             ? strategy : throw new ArgumentOutOfRangeException(nameof(strategy));
 
     // This small first experiment only biases voluntary EndTurn. Every other
-    // legal action has equal weight (4 vs EndTurn's 1). In the current simulator
+    // legal action has equal positive weight (reference 4 vs EndTurn's 1). In the current simulator
     // these alternatives are PlayCard actions including each legal target.
     // No access to state, deck order, opponent RNG, card heuristics, or evaluator.
-    internal static int Select(ReadOnlySpan<CombatAction> actions, RolloutStrategy strategy, ref Pcg32 rng)
+    internal static int Select(ReadOnlySpan<CombatAction> actions, RolloutStrategy strategy, ref Pcg32 rng,
+        int cardActionWeight = ReferenceWeight)
     {
-        if (strategy == RolloutStrategy.Uniform || actions.Length <= 1)
+        if (strategy == RolloutStrategy.Uniform || cardActionWeight == 1 || actions.Length <= 1)
             return rng.NextInt(actions.Length);
 
         int end = -1;
@@ -31,9 +41,11 @@ internal static class RolloutActionSelection
         if (end < 0 || (strategy == RolloutStrategy.Mixed && rng.NextInt(2) == 0))
             return rng.NextInt(actions.Length);
 
-        int ticket = rng.NextInt(checked(1 + 4 * (actions.Length - 1)));
+        // Pcg32.NextInt takes a positive Int32 bound; overflow must
+        // throw rather than wrap or silently discard legal alternatives.
+        int ticket = rng.NextInt(checked(1 + cardActionWeight * (actions.Length - 1)));
         if (ticket == 0) return end;
-        int other = (ticket - 1) / 4;
+        int other = (ticket - 1) / cardActionWeight;
         return other < end ? other : other + 1;
     }
 }

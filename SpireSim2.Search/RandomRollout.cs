@@ -11,12 +11,21 @@ public sealed class RandomRollout
 {
     private readonly CombatSimulator simulator;
     private readonly RolloutStrategy strategy;
+    private readonly int cardActionWeight;
     public RandomRollout(CombatSimulator simulator) : this(simulator, RolloutStrategy.Uniform) { }
 
     public RandomRollout(CombatSimulator simulator, RolloutStrategy strategy)
+        : this(simulator, strategy, RolloutActionSelection.ReferenceWeight) { }
+
+    // Explicit weight experiment: 1 is exactly Uniform; 4 reproduces Weighted.
+    public RandomRollout(CombatSimulator simulator, int cardActionWeight)
+        : this(simulator, RolloutActionSelection.StrategyForWeight(cardActionWeight), cardActionWeight) { }
+
+    internal RandomRollout(CombatSimulator simulator, RolloutStrategy strategy, int cardActionWeight)
     {
         this.simulator = simulator;
         this.strategy = RolloutActionSelection.Validate(strategy);
+        this.cardActionWeight = RolloutActionSelection.ValidateWeight(cardActionWeight);
     }
 
     private readonly CombatState working = new();
@@ -44,7 +53,7 @@ public sealed class RandomRollout
             }
             // Keep the original uniform fast path (including RNG for forced actions).
             int index = strategy == RolloutStrategy.Uniform ? searchRng.NextInt(count)
-                : RolloutActionSelection.Select(buffer.AsSpan(0, count), strategy, ref searchRng);
+                : RolloutActionSelection.Select(buffer.AsSpan(0, count), strategy, ref searchRng, cardActionWeight);
             var action = buffer[index];
             simulator.ApplyAction(working, action);
             trace?.Add(action);
