@@ -1,0 +1,6 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <ProjectReference Include="../SpireSim2.Core/SpireSim2.Core.csproj" />
+    <ProjectReference Include="../SpireSim2.GameData/SpireSim2.GameData.csproj" />
+  </ItemGroup>
+</Project>

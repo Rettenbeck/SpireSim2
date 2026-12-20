@@ -12,12 +12,24 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "SpireSim2.Benchmarks", "Spi
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "SpireSim2.Console", "SpireSim2.Console\SpireSim2.Console.csproj", "{1956A4BD-9926-49EE-A00C-5255B9D38BDB}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "SpireSim2.Workbench", "SpireSim2.Workbench\SpireSim2.Workbench.csproj", "{FBD5CFA4-3BA6-46A5-A647-788EF5C72278}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "SpireSim2.Workbench.Wpf", "SpireSim2.Workbench.Wpf\SpireSim2.Workbench.Wpf.csproj", "{23608352-5822-45B6-B396-FE7986B5E4E3}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
 		Release|Any CPU = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{23608352-5822-45B6-B396-FE7986B5E4E3}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{23608352-5822-45B6-B396-FE7986B5E4E3}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{23608352-5822-45B6-B396-FE7986B5E4E3}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{23608352-5822-45B6-B396-FE7986B5E4E3}.Release|Any CPU.Build.0 = Release|Any CPU
+		{FBD5CFA4-3BA6-46A5-A647-788EF5C72278}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{FBD5CFA4-3BA6-46A5-A647-788EF5C72278}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{FBD5CFA4-3BA6-46A5-A647-788EF5C72278}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{FBD5CFA4-3BA6-46A5-A647-788EF5C72278}.Release|Any CPU.Build.0 = Release|Any CPU
 		{E4110EC4-CD62-45D9-A8BE-885A334D6CF6}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
 		{E4110EC4-CD62-45D9-A8BE-885A334D6CF6}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{E4110EC4-CD62-45D9-A8BE-885A334D6CF6}.Release|Any CPU.ActiveCfg = Release|Any CPU

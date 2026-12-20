@@ -123,3 +123,7 @@ Opt-in restrictive rollout weight in PIMC/ISMCTS, unchanged default Uniform, exi
 
 ## 6.3b.3 validation (2026-12-20)
 User confirmed451/451 tests and all four results incl extended,32 BDN and setup cases. 24 historical Uniform pairs exact. Strong weighted results for both algorithms at600 iterations; weighted variants all win D at6000. PIMC15 timed strict coverage failures43/256 actual attempts, no fabricated defeat or fallback. ISMCTS still materially higher cost/alloc at equal iterations. Raw data and analysis in history/6.3b.3. Documentation-only validated checkpoint; no code or defaults changed, next milestone retrospective/roadmap discussion.
+
+
+## 7.1 — candidate
+Agreed post-search roadmap and user-added foundational statistics directly after client. New isolated net8.0 Workbench session and net8.0-windows WPF client, six fixed scenario recipes, deterministic load/reset, exact legal action/target application, pending choice handling, card piles/attributes, debug draw order, recent action display and terminal status. 14 new headless cases (465 expected), complete Windows build/test/manual validation pending; no author SDK. No changes to Core/GameData/Search/Console/Benchmarks or game rules. New roadmap, Workbench guide and updated current handoff; old validated handoff archived. No new defaults, serialization, search or statistics yet.

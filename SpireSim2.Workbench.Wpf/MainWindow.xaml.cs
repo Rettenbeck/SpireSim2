@@ -1,0 +1,167 @@
+using System.Collections.ObjectModel;
+using System.Globalization;
+using System.Windows;
+using System.Windows.Controls;
+using SpireSim2.Core;
+
+namespace SpireSim2.Workbench.Wpf;
+
+public partial class MainWindow : Window
+{
+    private readonly CombatSession session = new(ScenarioId.Starter, 50);
+    private readonly ObservableCollection<string> history = new();
+    private CombatView? view;
+    private bool refreshing;
+
+    public MainWindow()
+    {
+        InitializeComponent();
+        ScenarioPicker.ItemsSource = ScenarioCatalog.All;
+        ScenarioPicker.SelectedItem = ScenarioCatalog.All.Single(s => s.Id == session.Scenario);
+        HistoryList.ItemsSource = history;
+        Refresh();
+        StatusText.Text = "Select an action, then execute it. Synthetic test enemies; no search in this release.";
+    }
+
+    private void Refresh()
+    {
+        var zone = (ZonePicker.SelectedItem as ZoneView)?.Pile ?? PileType.Draw;
+        refreshing = true;
+        try
+        {
+            view = session.GetView(RevealDraw.IsChecked == true);
+            var p = view.Player;
+            HpText.Text = $"{p.Hp} / {p.MaxHp} HP";
+            HpBar.Maximum = Math.Max(1, p.MaxHp);
+            HpBar.Value = Math.Clamp(p.Hp, 0, Math.Max(1, p.MaxHp));
+            ResourceText.Text = $"Energy   {p.Energy}\nBlock   {p.Block}\nStrength   {p.Strength}\nDexterity   {p.Dexterity}\nStars   {p.Stars}";
+            PlayerDetailText.Text = p.Detail;
+            EnemyList.ItemsSource = view.Enemies;
+            NoEnemiesText.Visibility = view.Enemies.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
+            HandTitle.Text = $"Hand ({view.Hand.Count})";
+            HandGrid.ItemsSource = view.Hand;
+            HandDetailText.Text = "Select a card to inspect definition effects. Costs are printed, not calculated.";
+            ZonePicker.ItemsSource = view.Zones;
+            ZonePicker.SelectedItem = view.Zones.Single(z => z.Pile == zone);
+            ZoneGrid.ItemsSource = ((ZoneView)ZonePicker.SelectedItem).Cards;
+            ZoneDetailText.Text = "Definition effects are raw simulator data; draw order is hidden by default.";
+            ActionList.ItemsSource = view.Actions;
+            ActionList.SelectedIndex = -1;
+            ExecuteButton.IsEnabled = false;
+            EndTurnButton.IsEnabled = view.Actions.Any(a => a.Action.Type == ActionType.EndTurn);
+            DecisionText.Text = view.DecisionText;
+            if (view.Pending.Type != DecisionType.None)
+                DecisionText.Text += $"\n{view.QueuedEffects} queued effects";
+            if (view.Outcome == CombatOutcome.Ongoing && view.Actions.Count == 0)
+                DecisionText.Text += "\nNo legal actions (unexpected stable state). Reset or load.";
+            OutcomeText.Text = view.Outcome == CombatOutcome.Ongoing
+                ? (view.Pending.Type == DecisionType.None ? $"Turn {view.Turn}" : $"Turn {view.Turn} · Selection")
+                : view.Outcome.ToString();
+            ContextText.Text = $"{view.Scenario} · Seed {view.Seed} · Turn {view.Turn}";
+        }
+        finally { refreshing = false; }
+    }
+
+    private void Load_Click(object sender, RoutedEventArgs e)
+    {
+        if (ScenarioPicker.SelectedItem is not ScenarioInfo scenario ||
+            !ulong.TryParse(SeedInput.Text.Trim(), NumberStyles.None, CultureInfo.InvariantCulture, out ulong seed))
+        {
+            StatusText.Text = "Choose a scenario and enter a non-negative integer seed (UInt64).";
+            return;
+        }
+        try
+        {
+            session.Load(scenario.Id, seed);
+            history.Clear();
+            Refresh();
+            StatusText.Text = scenario.Description;
+        }
+        catch (Exception ex) { StatusText.Text = $"Unable to load scenario: {ex.Message}"; }
+    }
+
+    private void Reset_Click(object sender, RoutedEventArgs e)
+    {
+        session.Reset();
+        ScenarioPicker.SelectedItem = ScenarioCatalog.All.Single(s => s.Id == session.Scenario);
+        SeedInput.Text = session.Seed.ToString(CultureInfo.InvariantCulture);
+        history.Clear();
+        Refresh();
+        StatusText.Text = "Restored the original started state, including RNG and pending choices.";
+    }
+
+    private void Hand_SelectionChanged(object sender, SelectionChangedEventArgs e)
+    {
+        if (refreshing || view is null || HandGrid.SelectedItem is not CardView card) return;
+        HandDetailText.Text = card.Detail.Length == 0 ? "No listed definition effects." : card.Detail;
+        // Selecting a card is just navigation. The user must confirm the exact
+        // legal action (and target) from the list; no gameplay on selection.
+        var choice = view.Actions.FirstOrDefault(a => a.Action.CardId == card.Id);
+        ActionList.SelectedItem = choice;
+        if (choice is not null) ActionList.ScrollIntoView(choice);
+    }
+
+    private void Zone_SelectionChanged(object sender, SelectionChangedEventArgs e)
+    {
+        if (refreshing || view is null || ZonePicker.SelectedItem is not ZoneView zone) return;
+        ZoneGrid.ItemsSource = zone.Cards;
+        ZoneDetailText.Text = "Select a card to inspect its definition.";
+    }
+
+    private void ZoneCard_SelectionChanged(object sender, SelectionChangedEventArgs e)
+    {
+        if (refreshing || view is null || ZoneGrid.SelectedItem is not CardView card) return;
+        ZoneDetailText.Text = card.Detail.Length == 0 ? "No listed definition effects." : card.Detail;
+        var choice = view.Actions.FirstOrDefault(a => a.Action.Type == ActionType.SelectCard && a.Action.CardId == card.Id);
+        if (choice is not null)
+        {
+            ActionList.SelectedItem = choice;
+            ActionList.ScrollIntoView(choice);
+        }
+    }
+
+    private void RevealDraw_Changed(object sender, RoutedEventArgs e)
+    {
+        if (view is not null && !refreshing) Refresh();
+    }
+
+    private void Action_SelectionChanged(object sender, SelectionChangedEventArgs e)
+    {
+        if (!refreshing && view is not null)
+            ExecuteButton.IsEnabled = ActionList.SelectedItem is ActionView;
+    }
+
+    private void Execute_Click(object sender, RoutedEventArgs e)
+    {
+        if (ActionList.SelectedItem is ActionView action) Apply(action);
+    }
+
+    private void EndTurn_Click(object sender, RoutedEventArgs e)
+    {
+        if (view?.Actions.FirstOrDefault(a => a.Action.Type == ActionType.EndTurn) is ActionView action)
+            Apply(action);
+    }
+
+    private void Apply(ActionView row)
+    {
+        try
+        {
+            int turn = view?.Turn ?? 0;
+            if (!session.TryApply(row.Action))
+            {
+                Refresh();
+                StatusText.Text = "The action is no longer legal. State unchanged.";
+                return;
+            }
+            history.Insert(0, $"T{turn}: {row.Label}");
+            if (history.Count > 100) history.RemoveAt(history.Count - 1);
+            Refresh();
+            StatusText.Text = row.Label;
+        }
+        catch (Exception ex)
+        {
+            Refresh();
+            StatusText.Text = $"Action failed: {ex.Message}";
+        }
+    }
+}
