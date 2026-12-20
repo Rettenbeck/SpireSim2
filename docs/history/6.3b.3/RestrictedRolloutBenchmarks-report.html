@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang='en'>
+<head>
+<meta charset='utf-8' />
+<title>RestrictedRolloutBenchmarks-20261219-174156</title>
+
+<style type="text/css">
+	table { border-collapse: collapse; display: block; width: 100%; overflow: auto; }
+	td, th { padding: 6px 13px; border: 1px solid #ddd; text-align: right; }
+	tr { background-color: #fff; border-top: 1px solid #ccc; }
+	tr:nth-child(even) { background: #f8f8f8; }
+</style>
+</head>
+<body>
+<pre><code>
+BenchmarkDotNet v0.14.0, Windows 11 (10.0.26300.10251)
+Unknown processor
+.NET SDK 10.0.405
+  [Host]     : .NET 8.0.34 (8.0.3426.52217), X64 RyuJIT AVX2
+  DefaultJob : .NET 8.0.34 (8.0.3426.52217), X64 RyuJIT AVX2
+</code></pre>
+<pre><code></code></pre>
+
+<table>
+<thead><tr><th>Method     </th><th>Pending</th><th>Iterations</th><th>Weight</th><th>Mean</th><th>Error</th><th>StdDev</th><th>Gen0</th><th>Gen1</th><th>Gen2</th><th>Allocated</th>
+</tr>
+</thead><tbody><tr><td>WorldMean</td><td>False</td><td>600</td><td>1</td><td>7.242 ms</td><td>0.0950 ms</td><td>0.0842 ms</td><td>93.7500</td><td>-</td><td>-</td><td>194.69 KB</td>
+</tr><tr><td>InformationVisits</td><td>False</td><td>600</td><td>1</td><td>9.085 ms</td><td>0.1015 ms</td><td>0.0900 ms</td><td>218.7500</td><td>156.2500</td><td>-</td><td>1130.85 KB</td>
+</tr><tr><td>WorldMean</td><td>False</td><td>600</td><td>4</td><td>8.338 ms</td><td>0.0354 ms</td><td>0.0314 ms</td><td>93.7500</td><td>-</td><td>-</td><td>194.75 KB</td>
+</tr><tr><td>InformationVisits</td><td>False</td><td>600</td><td>4</td><td>9.766 ms</td><td>0.0829 ms</td><td>0.0776 ms</td><td>218.7500</td><td>140.6250</td><td>-</td><td>1131.09 KB</td>
+</tr><tr><td>WorldMean</td><td>False</td><td>600</td><td>8</td><td>8.533 ms</td><td>0.0132 ms</td><td>0.0111 ms</td><td>93.7500</td><td>-</td><td>-</td><td>194.91 KB</td>
+</tr><tr><td>InformationVisits</td><td>False</td><td>600</td><td>8</td><td>9.916 ms</td><td>0.1000 ms</td><td>0.0935 ms</td><td>234.3750</td><td>140.6250</td><td>-</td><td>1131.58 KB</td>
+</tr><tr><td>WorldMean</td><td>False</td><td>600</td><td>16</td><td>8.612 ms</td><td>0.1158 ms</td><td>0.1083 ms</td><td>93.7500</td><td>-</td><td>-</td><td>194.75 KB</td>
+</tr><tr><td>InformationVisits</td><td>False</td><td>600</td><td>16</td><td>10.081 ms</td><td>0.1136 ms</td><td>0.1063 ms</td><td>218.7500</td><td>156.2500</td><td>-</td><td>1129.82 KB</td>
+</tr><tr><td>WorldMean</td><td>False</td><td>6000</td><td>1</td><td>71.957 ms</td><td>0.1059 ms</td><td>0.0991 ms</td><td>571.4286</td><td>-</td><td>-</td><td>1384.57 KB</td>
+</tr><tr><td>InformationVisits</td><td>False</td><td>6000</td><td>1</td><td>105.511 ms</td><td>2.1094 ms</td><td>3.9099 ms</td><td>2000.0000</td><td>1400.0000</td><td>800.0000</td><td>12699.37 KB</td>
+</tr><tr><td>WorldMean</td><td>False</td><td>6000</td><td>4</td><td>82.606 ms</td><td>0.1724 ms</td><td>0.1529 ms</td><td>571.4286</td><td>-</td><td>-</td><td>1384.92 KB</td>
+</tr><tr><td>InformationVisits</td><td>False</td><td>6000</td><td>4</td><td>115.148 ms</td><td>2.2868 ms</td><td>4.5138 ms</td><td>2000.0000</td><td>1400.0000</td><td>800.0000</td><td>12672.91 KB</td>
+</tr><tr><td>WorldMean</td><td>False</td><td>6000</td><td>8</td><td>81.863 ms</td><td>0.1279 ms</td><td>0.1196 ms</td><td>571.4286</td><td>-</td><td>-</td><td>1384.75 KB</td>
+</tr><tr><td>InformationVisits</td><td>False</td><td>6000</td><td>8</td><td>113.338 ms</td><td>0.3379 ms</td><td>0.2821 ms</td><td>2000.0000</td><td>1400.0000</td><td>800.0000</td><td>12633.04 KB</td>
+</tr><tr><td>WorldMean</td><td>False</td><td>6000</td><td>16</td><td>85.160 ms</td><td>0.1090 ms</td><td>0.0966 ms</td><td>666.6667</td><td>-</td><td>-</td><td>1385.25 KB</td>
+</tr><tr><td>InformationVisits</td><td>False</td><td>6000</td><td>16</td><td>118.600 ms</td><td>2.2663 ms</td><td>2.9469 ms</td><td>2200.0000</td><td>1400.0000</td><td>800.0000</td><td>12709.73 KB</td>
+</tr><tr><td>WorldMean</td><td>True</td><td>600</td><td>1</td><td>7.325 ms</td><td>0.1033 ms</td><td>0.0967 ms</td><td>148.4375</td><td>-</td><td>-</td><td>313.96 KB</td>
+</tr><tr><td>InformationVisits</td><td>True</td><td>600</td><td>1</td><td>8.445 ms</td><td>0.1032 ms</td><td>0.0966 ms</td><td>265.6250</td><td>171.8750</td><td>-</td><td>1298.39 KB</td>
+</tr><tr><td>WorldMean</td><td>True</td><td>600</td><td>4</td><td>8.227 ms</td><td>0.0217 ms</td><td>0.0203 ms</td><td>140.6250</td><td>-</td><td>-</td><td>314.46 KB</td>
+</tr><tr><td>InformationVisits</td><td>True</td><td>600</td><td>4</td><td>9.490 ms</td><td>0.1327 ms</td><td>0.1241 ms</td><td>250.0000</td><td>187.5000</td><td>-</td><td>1280.83 KB</td>
+</tr><tr><td>WorldMean</td><td>True</td><td>600</td><td>8</td><td>8.672 ms</td><td>0.0324 ms</td><td>0.0303 ms</td><td>140.6250</td><td>-</td><td>-</td><td>314.35 KB</td>
+</tr><tr><td>InformationVisits</td><td>True</td><td>600</td><td>8</td><td>9.877 ms</td><td>0.0381 ms</td><td>0.0357 ms</td><td>265.6250</td><td>171.8750</td><td>-</td><td>1292.1 KB</td>
+</tr><tr><td>WorldMean</td><td>True</td><td>600</td><td>16</td><td>8.573 ms</td><td>0.1180 ms</td><td>0.1104 ms</td><td>140.6250</td><td>-</td><td>-</td><td>314.35 KB</td>
+</tr><tr><td>InformationVisits</td><td>True</td><td>600</td><td>16</td><td>9.953 ms</td><td>0.0341 ms</td><td>0.0319 ms</td><td>234.3750</td><td>171.8750</td><td>-</td><td>1288.91 KB</td>
+</tr><tr><td>WorldMean</td><td>True</td><td>6000</td><td>1</td><td>69.196 ms</td><td>0.1813 ms</td><td>0.1696 ms</td><td>500.0000</td><td>-</td><td>-</td><td>1065.45 KB</td>
+</tr><tr><td>InformationVisits</td><td>True</td><td>6000</td><td>1</td><td>95.219 ms</td><td>1.4091 ms</td><td>1.3181 ms</td><td>1833.3333</td><td>1000.0000</td><td>500.0000</td><td>10030.98 KB</td>
+</tr><tr><td>WorldMean</td><td>True</td><td>6000</td><td>4</td><td>82.154 ms</td><td>0.4045 ms</td><td>0.3586 ms</td><td>428.5714</td><td>-</td><td>-</td><td>1065.8 KB</td>
+</tr><tr><td>InformationVisits</td><td>True</td><td>6000</td><td>4</td><td>104.979 ms</td><td>1.9980 ms</td><td>1.8689 ms</td><td>1600.0000</td><td>800.0000</td><td>400.0000</td><td>10061.44 KB</td>
+</tr><tr><td>WorldMean</td><td>True</td><td>6000</td><td>8</td><td>84.014 ms</td><td>0.2674 ms</td><td>0.2502 ms</td><td>428.5714</td><td>-</td><td>-</td><td>1065.89 KB</td>
+</tr><tr><td>InformationVisits</td><td>True</td><td>6000</td><td>8</td><td>107.931 ms</td><td>1.4862 ms</td><td>1.3902 ms</td><td>1600.0000</td><td>800.0000</td><td>400.0000</td><td>10036.99 KB</td>
+</tr><tr><td>WorldMean</td><td>True</td><td>6000</td><td>16</td><td>83.426 ms</td><td>0.0617 ms</td><td>0.0516 ms</td><td>500.0000</td><td>-</td><td>-</td><td>1105.87 KB</td>
+</tr><tr><td>InformationVisits</td><td>True</td><td>6000</td><td>16</td><td>109.896 ms</td><td>1.3464 ms</td><td>1.2594 ms</td><td>1600.0000</td><td>1200.0000</td><td>400.0000</td><td>10007.17 KB</td>
+</tr></tbody></table>
+</body>
+</html>

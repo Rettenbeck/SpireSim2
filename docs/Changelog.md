@@ -120,3 +120,6 @@ User confirmed 421/421, all seven reports including extended and 25 setup/BDN ca
 
 ## 6.3b.3 candidate
 Opt-in restrictive rollout weight in PIMC/ISMCTS, unchanged default Uniform, existing world/tree APIs & RNG semantics. PIMC optional overall cooperative time deadline with remaining-world slices preserving strict coverage; no fallback. Add sample/accounting counters and restricted policy runner limits. Paired C/D actual policy 1152 fights plus optional100ms384, 1088 opening/pending single searches, weights1/4/8/16. 30 new tests (451 expected), 32 BDN cases (200 total); SDK unavailable, validation pending. No new game rules, default changes or graph changes.
+
+## 6.3b.3 validation (2026-12-20)
+User confirmed451/451 tests and all four results incl extended,32 BDN and setup cases. 24 historical Uniform pairs exact. Strong weighted results for both algorithms at600 iterations; weighted variants all win D at6000. PIMC15 timed strict coverage failures43/256 actual attempts, no fabricated defeat or fallback. ISMCTS still materially higher cost/alloc at equal iterations. Raw data and analysis in history/6.3b.3. Documentation-only validated checkpoint; no code or defaults changed, next milestone retrospective/roadmap discussion.

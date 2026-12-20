@@ -98,3 +98,5 @@ Five InformationDiagnosticsTests (251 expected): deterministic plain/timed/proje
 
 ## 6.3b.3
 30 theory cases in RestrictedRolloutWeightTests (451 expected): 8 PIMC independent weighted-tree aggregate/ref + hidden-world invariance; 8 ISMCTS deterministic hidden variants/compact/string/fresh/reuse/diagnostics comparison; 4 forced-pending leaf cases with independent RNG ticket prediction for each weight; 6 actual policy pending/root/accounting and weight1 legacy comparison; 2 invalid weights; 2 zero total deadline, action/trajectory cap, cancellation, strict coverage and explicit missing result. 32 new BDN cases (200 total). Full restricted search and policy CSVs, optional timed extension; known/fresh and fixed iteration/time. SDK unavailable locally; compilation/execution pending user.
+
+6.3b.3 validated: user reported451/451. All four raw files and setup lines archived, 1088 single searches,1536 actual policy attempts, all fixed budgets complete. 43 actual missing recommendations (all timed PIMC15; not losses). Historical Uniform24 paired deterministic outcomes exact. No test source changed in validation archive.
