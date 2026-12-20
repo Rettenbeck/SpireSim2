@@ -9,6 +9,7 @@ public enum WorldSamplingMode { Reusable, FreshClone }
 public sealed record InformationSearchRequest(CombatObservation Root, MctsLimits Limits,
     ITerminalEvaluator Evaluator, ulong Seed = 123, bool RecommendByMean = false)
 {
+    public int RolloutWeight { get; init; } = 1;
     public InformationKeyMode KeyMode { get; init; } = InformationKeyMode.Compact;
     public WorldSamplingMode SamplingMode { get; init; } = WorldSamplingMode.Reusable;
 }
@@ -82,6 +83,7 @@ public sealed partial class InformationSetMonteCarloTreeSearch(CombatSimulator s
         where TKey : notnull
         where TFactory : struct, IKeyFactory<TKey>
     {
+        RolloutActionSelection.ValidateWeight(request.RolloutWeight);
         var l = request.Limits;
         if (l.Iterations < 0 || l.MaxActions < 0 || l.MaxTrajectoryActions < 0 || l.TimeLimit < TimeSpan.Zero ||
             !double.IsFinite(l.Exploration) || l.Exploration < 0 ||
@@ -90,7 +92,7 @@ public sealed partial class InformationSetMonteCarloTreeSearch(CombatSimulator s
         var root = new Node<TKey>(request.Root.LegalActions.ToArray());
         var worldRng = new Pcg32(request.Seed, 41);
         var rng = new Pcg32(request.Seed, 43);
-        var rollout = new RandomRollout(simulator);
+        var rollout = new RandomRollout(simulator, request.RolloutWeight);
         // Only this search call owns the borrowed world; no tree node retains it.
         var sampler = request.SamplingMode == WorldSamplingMode.Reusable ? new WorldSamplingWorkspace() : null;
         var path = new List<(Node<TKey> Node, Edge<TKey> Edge)>();
@@ -140,7 +142,7 @@ public sealed partial class InformationSetMonteCarloTreeSearch(CombatSimulator s
                     if (diagnostics != null) diagnostics.TerminalTransitions++;
                     continue;
                 }
-                // Unsupported suspended contexts are never keyed; use the unchanged random policy.
+                // Unsupported suspended contexts are never keyed; use only the configured legal-action rollout policy.
                 if (InformationKey.Supports(s))
                 {
                     start = diagnostics == null ? 0 : Stopwatch.GetTimestamp();

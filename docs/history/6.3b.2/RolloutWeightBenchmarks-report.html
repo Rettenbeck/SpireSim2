@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang='en'>
+<head>
+<meta charset='utf-8' />
+<title>RolloutWeightBenchmarks-20261219-110556</title>
+
+<style type="text/css">
+	table { border-collapse: collapse; display: block; width: 100%; overflow: auto; }
+	td, th { padding: 6px 13px; border: 1px solid #ddd; text-align: right; }
+	tr { background-color: #fff; border-top: 1px solid #ccc; }
+	tr:nth-child(even) { background: #f8f8f8; }
+</style>
+</head>
+<body>
+<pre><code>
+BenchmarkDotNet v0.14.0, Windows 11 (10.0.26300.10251)
+Unknown processor
+.NET SDK 10.0.204
+  [Host]     : .NET 8.0.34 (8.0.3426.52217), X64 RyuJIT AVX2
+  DefaultJob : .NET 8.0.34 (8.0.3426.52217), X64 RyuJIT AVX2
+</code></pre>
+<pre><code></code></pre>
+
+<table>
+<thead><tr><th>Method</th><th>Scenario</th><th>Weight</th><th>Mean</th><th>Error</th><th>StdDev</th><th>Allocated</th>
+</tr>
+</thead><tbody><tr><td>Run</td><td>A</td><td>1</td><td>9.898 &mu;s</td><td>0.0165 &mu;s</td><td>0.0146 &mu;s</td><td>-</td>
+</tr><tr><td>Run</td><td>A</td><td>2</td><td>9.251 &mu;s</td><td>0.0068 &mu;s</td><td>0.0063 &mu;s</td><td>-</td>
+</tr><tr><td>Run</td><td>A</td><td>4</td><td>8.776 &mu;s</td><td>0.0087 &mu;s</td><td>0.0082 &mu;s</td><td>-</td>
+</tr><tr><td>Run</td><td>A</td><td>8</td><td>8.767 &mu;s</td><td>0.0062 &mu;s</td><td>0.0052 &mu;s</td><td>-</td>
+</tr><tr><td>Run</td><td>A</td><td>16</td><td>8.533 &mu;s</td><td>0.0147 &mu;s</td><td>0.0138 &mu;s</td><td>-</td>
+</tr><tr><td>Run</td><td>DOpening</td><td>1</td><td>11.339 &mu;s</td><td>0.0057 &mu;s</td><td>0.0048 &mu;s</td><td>-</td>
+</tr><tr><td>Run</td><td>DOpening</td><td>2</td><td>12.893 &mu;s</td><td>0.0088 &mu;s</td><td>0.0068 &mu;s</td><td>-</td>
+</tr><tr><td>Run</td><td>DOpening</td><td>4</td><td>13.576 &mu;s</td><td>0.0174 &mu;s</td><td>0.0163 &mu;s</td><td>-</td>
+</tr><tr><td>Run</td><td>DOpening</td><td>8</td><td>13.863 &mu;s</td><td>0.0157 &mu;s</td><td>0.0147 &mu;s</td><td>-</td>
+</tr><tr><td>Run</td><td>DOpening</td><td>16</td><td>14.192 &mu;s</td><td>0.0241 &mu;s</td><td>0.0226 &mu;s</td><td>-</td>
+</tr><tr><td>Run</td><td>DPending</td><td>1</td><td>11.703 &mu;s</td><td>0.0086 &mu;s</td><td>0.0080 &mu;s</td><td>-</td>
+</tr><tr><td>Run</td><td>DPending</td><td>2</td><td>12.373 &mu;s</td><td>0.0136 &mu;s</td><td>0.0120 &mu;s</td><td>-</td>
+</tr><tr><td>Run</td><td>DPending</td><td>4</td><td>13.174 &mu;s</td><td>0.0147 &mu;s</td><td>0.0131 &mu;s</td><td>-</td>
+</tr><tr><td>Run</td><td>DPending</td><td>8</td><td>13.571 &mu;s</td><td>0.0235 &mu;s</td><td>0.0208 &mu;s</td><td>-</td>
+</tr><tr><td>Run</td><td>DPending</td><td>16</td><td>13.927 &mu;s</td><td>0.0267 &mu;s</td><td>0.0250 &mu;s</td><td>-</td>
+</tr></tbody></table>
+</body>
+</html>

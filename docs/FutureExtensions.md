@@ -14,3 +14,7 @@ Mod adapter may need event-driven knowledge tracking for explicitly placed draw 
 
 ## 6.2b.2
 6.2b.2: expand pending continuation audit and knowledge tracking before general mod integration. Compare equal time budgets after initial equal-iteration study.
+
+
+## Post-search milestone ideas (user, 6.3b.2)
+Nested MCTS as deliberately expensive rollout-quality reference on richer realistic states: compare pure Weighted16 and future cheap heuristics to nested MCTS with controlled inner budgets and repeated fresh inner searches (or exact DFS oracle on provable small worlds). Separate standalone rollout strength, outer search quality at equal outer iterations and equal total work/time; stronger continuation may hide bad initial choices or reduce useful contrast. MCTS not guaranteed optimal. Perfect-information continuation only privileged diagnostic, not achievable fair-policy bound; restricted nested policy must observe only revealed state and avoid hidden RNG/order. No implementation now; revisit after content/roadmap review. User explicitly wants overall milestone closure, additional ideas and agreement on next content after 6.3b.3 validation.

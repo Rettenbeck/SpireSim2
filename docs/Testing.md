@@ -92,3 +92,9 @@ Five InformationDiagnosticsTests (251 expected): deterministic plain/timed/proje
 
 ## 6.3b.2
 36 new RolloutWeightTests (one fact + 35 theory cases; 421 expected): exact independent ticket mapping and RNG plus distribution and positive support at weights1/2/4/8/16 incl nonfirst EndTurn, forced and pending uniform RNG incl optional finish, actual one-action rollout with independently calculated expected result and RNG, exact legacy Uniform/Weighted4 vs new weight APIs for both root contexts and tie modes (full trajectories and MCTS results), deterministic 2/8/16 MCTS with legal replayable best witnesses and root immutability, nonpositive weights rejected even at zero iterations, checked ticket overflow leaves RNG unchanged, cutoff/cancel/time-limit accounting. Existing tests incl Mixed unchanged. Console low-budget signal counts, exact reference and paired known/fresh policy. BDN 25 new cases (168 total). SDK unavailable locally; tests and timings pending.
+
+
+6.3b.2 validated: user confirmed 421/421; seven reports and setup values archived in history/6.3b.2; exact historical deterministic overlap for both reference weights.
+
+## 6.3b.3
+30 theory cases in RestrictedRolloutWeightTests (451 expected): 8 PIMC independent weighted-tree aggregate/ref + hidden-world invariance; 8 ISMCTS deterministic hidden variants/compact/string/fresh/reuse/diagnostics comparison; 4 forced-pending leaf cases with independent RNG ticket prediction for each weight; 6 actual policy pending/root/accounting and weight1 legacy comparison; 2 invalid weights; 2 zero total deadline, action/trajectory cap, cancellation, strict coverage and explicit missing result. 32 new BDN cases (200 total). Full restricted search and policy CSVs, optional timed extension; known/fresh and fixed iteration/time. SDK unavailable locally; compilation/execution pending user.

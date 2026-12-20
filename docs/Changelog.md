@@ -113,3 +113,10 @@ User verified 385/385 and all six result files plus setup output, archived histo
 
 ## 6.3b.2 candidate
 Configurable positive integer voluntary EndTurn bias; w=1 exact Uniform, w=4 exact Weighted, legacy Mixed preserved. Study 1/2/4/8/16 on old and new world seeds, 100/600/6000 and timed single search, 100/600/25ms actual C/D policy plus optional separate 6k/100ms extension. Root/first-search winning-sample diagnostics for sparse reward hypothesis. No changes to Core/GameData, UCT/evaluation or information/graph search. 36 new cases (421 expected), 25 BDN (168 overall), SDK unavailable; execution pending.
+
+
+## 6.3b.2 validation
+User confirmed 421/421, all seven reports including extended and 25 setup/BDN cases. Raw archive history/6.3b.2. 409600 direct rollouts, 1600 actual privileged policy fights, D600 Uniform0/32, w4 28/32, w16 32/32 with first-search signals all and no-win searches0/1136. High-budget weighted near plateau; w16 vs4 BDN +2.2–5.2% time, no material allocation increase. Exact overlap deterministic for weight1/4; keep default and transfer to restricted algorithms. User proposes future nested MCTS reference and requested search milestone retrospective/future-content planning after 6.3b.3.
+
+## 6.3b.3 candidate
+Opt-in restrictive rollout weight in PIMC/ISMCTS, unchanged default Uniform, existing world/tree APIs & RNG semantics. PIMC optional overall cooperative time deadline with remaining-world slices preserving strict coverage; no fallback. Add sample/accounting counters and restricted policy runner limits. Paired C/D actual policy 1152 fights plus optional100ms384, 1088 opening/pending single searches, weights1/4/8/16. 30 new tests (451 expected), 32 BDN cases (200 total); SDK unavailable, validation pending. No new game rules, default changes or graph changes.
