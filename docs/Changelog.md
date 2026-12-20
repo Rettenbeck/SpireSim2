@@ -127,3 +127,9 @@ User confirmed451/451 tests and all four results incl extended,32 BDN and setup 
 
 ## 7.1 — candidate
 Agreed post-search roadmap and user-added foundational statistics directly after client. New isolated net8.0 Workbench session and net8.0-windows WPF client, six fixed scenario recipes, deterministic load/reset, exact legal action/target application, pending choice handling, card piles/attributes, debug draw order, recent action display and terminal status. 14 new headless cases (465 expected), complete Windows build/test/manual validation pending; no author SDK. No changes to Core/GameData/Search/Console/Benchmarks or game rules. New roadmap, Workbench guide and updated current handoff; old validated handoff archived. No new defaults, serialization, search or statistics yet.
+
+
+7.1 validated by user: 465/465 tests, client functioned without problems, intuitive and complete for scope, including DPending / Burning Pact.
+
+## 7.2a — candidate
+Split 7.2 into editable initial scenario recipes plus exact running snapshots. Headless validated construction/strict versioned JSON, detached recipe ownership, editor for 85 Ironclad definitions plus two lab entries, upgrades, ordered/shuffled decks, initial stats, dummy enemy list and starting player buffs, one-time opening overrides; WPF modal draft, save/open initial scenario files, scenario/reset parity. Example synthetic JSON. No Core/GameData/Search/Console/Benchmarks changes, no game rule changes. 43 new tests (508 expected); build/tests/GUI pending user. 7.2b separately handles true running snapshots.

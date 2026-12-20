@@ -28,8 +28,11 @@ public sealed class CombatSession
     private readonly CombatSimulator simulator;
     private CombatState state;
     private CombatState initial;
+    private ScenarioDefinition? customScenario;
     public ScenarioId Scenario { get; private set; }
     public ulong Seed { get; private set; }
+    public string ScenarioName => customScenario?.Name ?? Scenario.ToString();
+    public bool CanExportScenario => Scenario != ScenarioId.DPending;
 
     public CombatSession(ScenarioId scenario = ScenarioId.Starter, ulong seed = 42)
     {
@@ -48,7 +51,28 @@ public sealed class CombatSession
         state = working;
         Scenario = scenario;
         Seed = seed;
+        customScenario = null;
     }
+
+    public void Load(ScenarioDefinition scenario)
+    {
+        // Validate and build before committing ANY state or metadata. Keep a
+        // detached initial recipe in addition to the exact started snapshot.
+        ScenarioBuilder.Validate(scenario);
+        var definition = scenario.DetachedCopy();
+        var next = ScenarioBuilder.CreateStarted(simulator, definition);
+        var working = next.Clone();
+        initial = next;
+        state = working;
+        customScenario = definition;
+        Scenario = ScenarioId.Custom;
+        Seed = definition.Seed;
+    }
+
+    public ScenarioDefinition GetInitialScenario() =>
+        customScenario?.DetachedCopy() ??
+        (CanExportScenario ? ScenarioCatalog.CreateEditable(Scenario, Seed) :
+            throw new InvalidOperationException("DPending is a suspended combat, not an editable initial scenario."));
 
     public void Reset() => state = initial.Clone();
 

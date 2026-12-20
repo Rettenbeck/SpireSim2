@@ -1,6 +1,6 @@
 # Known issues and open assumptions
 ## P0 — current validation and assumptions
-- Engine 3b validated by user: 205/205 for both variants. Latest validated search baseline 6.3b.3: 451/451. Phase 7.1 Workbench candidate expects 465; compilation, tests and Windows smoke validation pending.
+- Engine 3b validated by user: 205/205 for both variants. Latest validated search baseline 6.3b.3: 451/451. 7.1 Workbench validated: 465/465 and working WPF client; 7.2a candidate expects 508, new Windows validation pending.
 - Unmovable assumptions: zero gain does not consume; mid-turn additional stacks increase quota; replay is a separate execution. Evil Eye split applies Dexterity to each gain (not independently game-confirmed). Rage excluded explicitly. Replay tested in candidate; nested execution audit remains incomplete.
 - NextFreeAttack on free autoplay remains unconfirmed; current consumption retained. X and star payment rules confirmed. Additional cost/replay interactions require validation.
 - Character pools use player DefinitionId; 0 Ironclad, unregistered character returns empty (no generation). Regent pool not available. Workbook name sets audited, no live-game validation.
@@ -70,6 +70,12 @@ Future live adapter needs explicit budget/coverage fallback design and separate 
 
 
 ## 7.1
-- WPF manual client candidate, not independently built/run (no SDK/Windows GUI available). Six synthetic fixtures only. No editable scenarios, disk serialization, live-game adapter, solver or analytics yet.
+- 7.1 WPF manual client validated by user; 7.2a adds editable synthetic scenarios and initial recipe JSON. No running-combat snapshot, live-game adapter, solver or analytics yet.
 - Printed card costs and raw effect tuples are definition metadata, not modified-cost or calculated-damage previews; legal actions are authoritative. Enemies display fixed base attack, not final damage or realistic AI. Hidden draw order toggle is privileged debug display only; no live information-fairness claim for the UI.
 - Manual action history is a bounded display, not lossless replay. Scenario reset restores the exact initial started state; controlled DPending intentionally resets to an interrupted card, not to before combat. Future statistics and serialization must handle these boundaries explicitly.
+
+
+## 7.2a
+- New WPF editor/codec not built/run by author (SDK/Windows GUI unavailable). Strict scenario format is versioned to the current definition set, not actual game save data. No arbitrary foreign definitions, relic/potion imports, generated encounter behaviors, mid-fight edits or lossless runtime snapshots.
+- Starting buffs are raw pre-existing entities with amounts only; no prior card execution, per-buff historic attributes, or dynamic provenance. Turn-start reactions may change/expire them, and Innate affects exact opening order. Resource overrides are intentional lab-only once at normal resolved opening; not a new game rule. DPending cannot be exported as a pre-combat recipe; edit ordinary D instead.
+- Caps (500 deck cards, 16 enemies, HP/modifier limits, 1 MiB JSON) are Workbench authoring bounds, not simulator/game limits. Valid recipe validation does not guarantee every possible subsequent action succeeds or that game rules match. Starting effect-chain errors leave active state unchanged. JSON saves initial setups; current combat storage and exact continuation are 7.2b.

@@ -1,5 +1,7 @@
 using System.Collections.ObjectModel;
 using System.Globalization;
+using Microsoft.Win32;
+using System.IO;
 using System.Windows;
 using System.Windows.Controls;
 using SpireSim2.Core;
@@ -16,8 +18,7 @@ public partial class MainWindow : Window
     public MainWindow()
     {
         InitializeComponent();
-        ScenarioPicker.ItemsSource = ScenarioCatalog.All;
-        ScenarioPicker.SelectedItem = ScenarioCatalog.All.Single(s => s.Id == session.Scenario);
+        SyncScenarioPicker();
         HistoryList.ItemsSource = history;
         Refresh();
         StatusText.Text = "Select an action, then execute it. Synthetic test enemies; no search in this release.";
@@ -57,7 +58,8 @@ public partial class MainWindow : Window
             OutcomeText.Text = view.Outcome == CombatOutcome.Ongoing
                 ? (view.Pending.Type == DecisionType.None ? $"Turn {view.Turn}" : $"Turn {view.Turn} · Selection")
                 : view.Outcome.ToString();
-            ContextText.Text = $"{view.Scenario} · Seed {view.Seed} · Turn {view.Turn}";
+            ContextText.Text = $"{session.ScenarioName} · Seed {view.Seed} · Turn {view.Turn}";
+            SaveScenarioButton.IsEnabled = session.CanExportScenario;
         }
         finally { refreshing = false; }
     }
@@ -72,7 +74,11 @@ public partial class MainWindow : Window
         }
         try
         {
-            session.Load(scenario.Id, seed);
+            if (scenario.Id == ScenarioId.Custom)
+                session.Load(session.GetInitialScenario() with { Seed = seed });
+            else
+                session.Load(scenario.Id, seed);
+            SyncScenarioPicker();
             history.Clear();
             Refresh();
             StatusText.Text = scenario.Description;
@@ -83,11 +89,74 @@ public partial class MainWindow : Window
     private void Reset_Click(object sender, RoutedEventArgs e)
     {
         session.Reset();
-        ScenarioPicker.SelectedItem = ScenarioCatalog.All.Single(s => s.Id == session.Scenario);
-        SeedInput.Text = session.Seed.ToString(CultureInfo.InvariantCulture);
+        SyncScenarioPicker();
         history.Clear();
         Refresh();
         StatusText.Text = "Restored the original started state, including RNG and pending choices.";
+    }
+
+    private void SyncScenarioPicker()
+    {
+        var options = ScenarioCatalog.All.ToList();
+        if (session.Scenario == ScenarioId.Custom)
+            options.Add(new ScenarioInfo(ScenarioId.Custom, session.ScenarioName, "Custom initial scenario."));
+        ScenarioPicker.ItemsSource = options;
+        ScenarioPicker.SelectedItem = options.Single(s => s.Id == session.Scenario);
+        SeedInput.Text = session.Seed.ToString(CultureInfo.InvariantCulture);
+    }
+
+    private void ShowEditor(ScenarioDefinition template, string? notice = null)
+    {
+        var editor = new ScenarioEditor(template, notice) { Owner = this };
+        if (editor.ShowDialog() != true || editor.Result is not ScenarioDefinition scenario) return;
+        session.Load(scenario);
+        SyncScenarioPicker();
+        history.Clear();
+        Refresh();
+        StatusText.Text = "Started custom scenario. Reset restores this opening state.";
+    }
+
+    private void EditScenario_Click(object sender, RoutedEventArgs e)
+    {
+        try
+        {
+            // Edit the loaded recipe, not any live combat mutation or unsaved
+            // dropdown/seed text. The pending fixture isn't an initial recipe.
+            if (session.CanExportScenario)
+                ShowEditor(session.GetInitialScenario());
+            else
+                ShowEditor(ScenarioCatalog.CreateEditable(ScenarioId.D, session.Seed),
+                    "DPending is an interrupted fight; editing starts from the ordinary D initial recipe instead.");
+        }
+        catch (Exception ex) { StatusText.Text = $"Scenario editor failed: {ex.Message}"; }
+    }
+
+    private void OpenScenario_Click(object sender, RoutedEventArgs e)
+    {
+        try
+        {
+            var dialog = new OpenFileDialog
+            {
+                Filter = "SpireSim2 scenario (*.scenario.json)|*.scenario.json|JSON files (*.json)|*.json",
+                CheckFileExists = true
+            };
+            if (dialog.ShowDialog(this) != true) return;
+            ShowEditor(ScenarioJson.LoadFile(dialog.FileName), "Review the loaded scenario, then Start combat. Cancel leaves the active fight intact.");
+        }
+        catch (Exception ex) { StatusText.Text = $"Unable to open scenario: {ex.Message}"; }
+    }
+
+    private void SaveScenario_Click(object sender, RoutedEventArgs e)
+    {
+        try
+        {
+            var scenario = session.GetInitialScenario();
+            var dialog = ScenarioEditor.ScenarioSaveDialog();
+            if (dialog.ShowDialog(this) != true) return;
+            ScenarioJson.SaveFile(dialog.FileName, scenario);
+            StatusText.Text = $"Saved initial recipe: {Path.GetFileName(dialog.FileName)} (not current fight).";
+        }
+        catch (Exception ex) { StatusText.Text = $"Unable to save scenario: {ex.Message}"; }
     }
 
     private void Hand_SelectionChanged(object sender, SelectionChangedEventArgs e)

@@ -1,0 +1,174 @@
+<Window x:Class="SpireSim2.Workbench.Wpf.ScenarioEditor"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="SpireSim2 | Scenario editor" Width="1150" Height="790"
+        MinWidth="940" MinHeight="620" WindowStartupLocation="CenterOwner"
+        Background="{StaticResource BackgroundBrush}" FontFamily="Segoe UI" FontSize="13">
+    <Window.Resources>
+        <Style x:Key="Field" TargetType="TextBox">
+            <Setter Property="Padding" Value="6,4"/>
+            <Setter Property="Margin" Value="0,3,8,7"/>
+            <Setter Property="MinWidth" Value="70"/>
+        </Style>
+    </Window.Resources>
+    <Grid Margin="18">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+        <Border Style="{StaticResource Panel}" Margin="0,0,0,12">
+            <StackPanel>
+                <TextBlock Text="Scenario editor" FontSize="23" FontWeight="SemiBold"/>
+                <TextBlock x:Name="TemplateNotice" Style="{StaticResource MutedText}" Margin="0,4,0,10"
+                           Text="Define a new combat. The active fight is unchanged until Start combat."/>
+                <Grid>
+                    <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="180"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                    <StackPanel>
+                        <TextBlock Text="Scenario name"/>
+                        <TextBox x:Name="NameInput" Style="{StaticResource Field}" MaxLength="120"/>
+                    </StackPanel>
+                    <StackPanel Grid.Column="1">
+                        <TextBlock Text="Seed"/>
+                        <TextBox x:Name="SeedInput" Style="{StaticResource Field}"/>
+                    </StackPanel>
+                    <CheckBox Grid.Column="2" x:Name="ShuffleInput" Content="Shuffle before opening draw"
+                              VerticalAlignment="Center" Margin="8,15,0,0"/>
+                </Grid>
+            </StackPanel>
+        </Border>
+        <Grid Grid.Row="1">
+            <Grid.ColumnDefinitions><ColumnDefinition Width="46*"/><ColumnDefinition Width="12"/><ColumnDefinition Width="54*"/></Grid.ColumnDefinitions>
+            <Border Grid.Column="0" Style="{StaticResource Panel}">
+                <TabControl>
+                    <TabItem Header="Player">
+                        <ScrollViewer VerticalScrollBarVisibility="Auto">
+                            <StackPanel Margin="10">
+                                <TextBlock Text="Starting resources" Style="{StaticResource SectionTitle}"/>
+                                <UniformGrid Columns="2">
+                                    <StackPanel><TextBlock Text="Max HP"/><TextBox x:Name="PlayerMaxHp" Style="{StaticResource Field}"/></StackPanel>
+                                    <StackPanel><TextBlock Text="Current HP"/><TextBox x:Name="PlayerHp" Style="{StaticResource Field}"/></StackPanel>
+                                    <StackPanel><TextBlock Text="Strength"/><TextBox x:Name="PlayerStrength" Style="{StaticResource Field}"/></StackPanel>
+                                    <StackPanel><TextBlock Text="Dexterity"/><TextBox x:Name="PlayerDexterity" Style="{StaticResource Field}"/></StackPanel>
+                                    <StackPanel><TextBlock Text="Weak"/><TextBox x:Name="PlayerWeak" Style="{StaticResource Field}"/></StackPanel>
+                                    <StackPanel><TextBlock Text="Vulnerable"/><TextBox x:Name="PlayerVulnerable" Style="{StaticResource Field}"/></StackPanel>
+                                    <StackPanel><TextBlock Text="Stars (debug)"/><TextBox x:Name="PlayerStars" Style="{StaticResource Field}"/></StackPanel>
+                                </UniformGrid>
+                                <Separator Margin="0,9"/>
+                                <TextBlock Text="Opening decision overrides (optional)" Style="{StaticResource SectionTitle}"/>
+                                <UniformGrid Columns="2">
+                                    <StackPanel><TextBlock Text="Energy"/><TextBox x:Name="OpeningEnergy" Style="{StaticResource Field}"/></StackPanel>
+                                    <StackPanel><TextBlock Text="Block"/><TextBox x:Name="OpeningBlock" Style="{StaticResource Field}"/></StackPanel>
+                                </UniformGrid>
+                                <TextBlock Style="{StaticResource MutedText}"
+                                           Text="Blank = normal engine result. These two debug overrides apply only after the opening turn resolves, not every turn. They cannot be applied to a suspended or terminal opening."/>
+                            </StackPanel>
+                        </ScrollViewer>
+                    </TabItem>
+                    <TabItem Header="Enemies">
+                        <Grid Margin="10">
+                            <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+                            <TextBlock x:Name="EnemyCountText" Style="{StaticResource SectionTitle}"/>
+                            <DataGrid Grid.Row="1" x:Name="EnemyGrid" SelectionChanged="Enemy_SelectionChanged">
+                                <DataGrid.Columns>
+                                    <DataGridTextColumn Header="HP" Binding="{Binding Value.Hp, Mode=OneWay}" Width="*"/>
+                                    <DataGridTextColumn Header="Max" Binding="{Binding Value.MaxHp, Mode=OneWay}" Width="*"/>
+                                    <DataGridTextColumn Header="Str" Binding="{Binding Value.Strength, Mode=OneWay}" Width="*"/>
+                                    <DataGridTextColumn Header="Block" Binding="{Binding Value.Block, Mode=OneWay}" Width="*"/>
+                                    <DataGridTextColumn Header="Weak" Binding="{Binding Value.Weak, Mode=OneWay}" Width="*"/>
+                                    <DataGridTextColumn Header="Vuln" Binding="{Binding Value.Vulnerable, Mode=OneWay}" Width="*"/>
+                                </DataGrid.Columns>
+                            </DataGrid>
+                            <StackPanel Grid.Row="2" Margin="0,8,0,0">
+                                <TextBlock Text="Fixed base attack: 6. Add or Update selected to commit the fields." Style="{StaticResource MutedText}"/>
+                                <UniformGrid Columns="3">
+                                    <StackPanel><TextBlock Text="HP"/><TextBox x:Name="EnemyHp" Style="{StaticResource Field}" Text="40"/></StackPanel>
+                                    <StackPanel><TextBlock Text="Max HP"/><TextBox x:Name="EnemyMaxHp" Style="{StaticResource Field}" Text="40"/></StackPanel>
+                                    <StackPanel><TextBlock Text="Strength"/><TextBox x:Name="EnemyStrength" Style="{StaticResource Field}" Text="0"/></StackPanel>
+                                    <StackPanel><TextBlock Text="Block"/><TextBox x:Name="EnemyBlock" Style="{StaticResource Field}" Text="0"/></StackPanel>
+                                    <StackPanel><TextBlock Text="Weak"/><TextBox x:Name="EnemyWeak" Style="{StaticResource Field}" Text="0"/></StackPanel>
+                                    <StackPanel><TextBlock Text="Vulnerable"/><TextBox x:Name="EnemyVulnerable" Style="{StaticResource Field}" Text="0"/></StackPanel>
+                                </UniformGrid>
+                            </StackPanel>
+                            <WrapPanel Grid.Row="3">
+                                <Button Content="Add" Click="AddEnemy_Click"/>
+                                <Button Content="Update selected" Click="UpdateEnemy_Click"/>
+                                <Button Content="Remove" Click="RemoveEnemy_Click"/>
+                                <Button Content="↑" ToolTip="Earlier enemy" Click="EnemyUp_Click"/>
+                                <Button Content="↓" ToolTip="Later enemy" Click="EnemyDown_Click"/>
+                            </WrapPanel>
+                        </Grid>
+                    </TabItem>
+                    <TabItem Header="Starting buffs">
+                        <Grid Margin="10">
+                            <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+                            <TextBlock Text="Player buffs before combat" Style="{StaticResource SectionTitle}"/>
+                            <DataGrid Grid.Row="1" x:Name="BuffGrid" SelectionChanged="Buff_SelectionChanged">
+                                <DataGrid.Columns>
+                                    <DataGridTextColumn Header="Buff" Binding="{Binding Value.BuffId, Mode=OneWay}" Width="*"/>
+                                    <DataGridTextColumn Header="Amount" Binding="{Binding Value.Amount, Mode=OneWay}" Width="90"/>
+                                </DataGrid.Columns>
+                            </DataGrid>
+                            <StackPanel Grid.Row="2">
+                                <TextBlock Style="{StaticResource MutedText}" Margin="0,8"
+                                           Text="These are pre-existing buffs, not simulated card plays. Turn-start reactions can change or expire them before you act. Order is preserved."/>
+                                <Grid>
+                                    <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="90"/></Grid.ColumnDefinitions>
+                                    <ComboBox x:Name="BuffPicker" Margin="0,3,8,7" VerticalContentAlignment="Center"/>
+                                    <TextBox Grid.Column="1" x:Name="BuffAmount" Style="{StaticResource Field}" Text="1"/>
+                                </Grid>
+                            </StackPanel>
+                            <WrapPanel Grid.Row="3">
+                                <Button Content="Add / replace amount" Click="AddBuff_Click"/>
+                                <Button Content="Remove" Click="RemoveBuff_Click"/>
+                                <Button Content="↑" Click="BuffUp_Click" ToolTip="Earlier registration"/>
+                                <Button Content="↓" Click="BuffDown_Click" ToolTip="Later registration"/>
+                            </WrapPanel>
+                        </Grid>
+                    </TabItem>
+                </TabControl>
+            </Border>
+            <Border Grid.Column="2" Style="{StaticResource Panel}">
+                <Grid>
+                    <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+                    <TextBlock x:Name="DeckTitle" Style="{StaticResource SectionTitle}" Text="Deck"/>
+                    <StackPanel Grid.Row="1">
+                        <TextBlock Text="Find a card"/>
+                        <TextBox x:Name="CardFilter" Style="{StaticResource Field}" TextChanged="CardFilter_Changed"/>
+                        <Grid>
+                            <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="65"/>
+                                <ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                            <ComboBox x:Name="CardPicker" DisplayMemberPath="Label" Margin="0,0,8,0" VerticalContentAlignment="Center"/>
+                            <TextBox Grid.Column="1" x:Name="QuantityInput" Text="1" Padding="6,4" Margin="0,0,8,0" ToolTip="Number of copies"/>
+                            <CheckBox Grid.Column="2" x:Name="AddUpgraded" Content="+" VerticalAlignment="Center" Margin="0,0,8,0" ToolTip="Upgraded copies"/>
+                            <Button Grid.Column="3" Content="Add card(s)" Click="AddCard_Click" Style="{StaticResource PrimaryButton}" Margin="0"/>
+                        </Grid>
+                    </StackPanel>
+                    <TextBlock Grid.Row="2" Style="{StaticResource MutedText}" Margin="0,8,0,8"
+                               Text="Each row is one card instance. Without shuffle, the last row is drawn first (subject to Innate and engine effects)."/>
+                    <DataGrid Grid.Row="3" x:Name="DeckGrid">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="Card" Binding="{Binding Value.CardId, Mode=OneWay}" Width="*"/>
+                            <DataGridCheckBoxColumn Header="Upgraded" Binding="{Binding Value.Upgraded, Mode=OneWay}" Width="95"/>
+                        </DataGrid.Columns>
+                    </DataGrid>
+                    <WrapPanel Grid.Row="4" Margin="0,9,0,0">
+                        <Button Content="Toggle upgrade" Click="ToggleUpgrade_Click"/>
+                        <Button Content="Remove" Click="RemoveCard_Click"/>
+                        <Button Content="↑" Click="CardUp_Click" ToolTip="Move toward bottom of draw pile"/>
+                        <Button Content="↓" Click="CardDown_Click" ToolTip="Move toward top of draw pile"/>
+                        <Button Content="Clear deck" Click="ClearDeck_Click"/>
+                    </WrapPanel>
+                </Grid>
+            </Border>
+        </Grid>
+        <Grid Grid.Row="2" Margin="0,12,0,0">
+            <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+            <TextBlock x:Name="EditorStatus" Style="{StaticResource MutedText}" VerticalAlignment="Center" Margin="0,0,10,0"/>
+            <StackPanel Grid.Column="1" Orientation="Horizontal">
+                <Button Content="Save scenario JSON…" Click="Save_Click"/>
+                <Button Content="Cancel" IsCancel="True"/>
+                <Button Content="Start combat" Click="Start_Click" Style="{StaticResource PrimaryButton}" Margin="0"/>
+            </StackPanel>
+        </Grid>
+    </Grid>
+</Window>

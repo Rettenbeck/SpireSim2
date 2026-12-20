@@ -3,7 +3,7 @@ using SpireSim2.GameData;
 
 namespace SpireSim2.Workbench;
 
-public enum ScenarioId { Starter, A, B, C, D, DPending }
+public enum ScenarioId { Starter, A, B, C, D, DPending, Custom }
 
 public sealed record ScenarioInfo(ScenarioId Id, string Label, string Description);
 
@@ -19,6 +19,37 @@ public static class ScenarioCatalog
         new ScenarioInfo(ScenarioId.D, "D – 3 × 40 HP", "12-card policy fixture, three tougher test enemies."),
         new ScenarioInfo(ScenarioId.DPending, "D – Burning Pact selection", "Controlled pending choice: Burning Pact has already been played.")
     });
+
+    // A pre-combat editor recipe. DPending is intentionally not representable
+    // because it contains an already-executed action and a suspended continuation.
+    public static ScenarioDefinition CreateEditable(ScenarioId scenario, ulong seed)
+    {
+        var (count, hp) = scenario switch
+        {
+            ScenarioId.Starter or ScenarioId.A => (1, 40),
+            ScenarioId.B => (2, 40),
+            ScenarioId.C => (3, 30),
+            ScenarioId.D => (3, 40),
+            _ => throw new ArgumentOutOfRangeException(nameof(scenario), "Not an editable initial scenario.")
+        };
+        CardId[] deck = scenario == ScenarioId.Starter
+            ? [CardId.Strike, CardId.Strike, CardId.Strike, CardId.Strike, CardId.Strike,
+                CardId.Defend, CardId.Defend, CardId.Defend, CardId.Defend, CardId.Bash]
+            : PolicyDeck();
+        return new()
+        {
+            Name = scenario.ToString(), Seed = seed, ShuffleDeck = true,
+            Player = new(80, 80),
+            Enemies = Enumerable.Range(0, count).Select(_ => new ScenarioEnemy(hp, hp)).ToArray(),
+            Deck = deck.Select(id => new ScenarioCard(id)).ToArray(),
+            StartingBuffs = []
+        };
+    }
+
+    private static CardId[] PolicyDeck() =>
+        [CardId.Strike, CardId.Strike, CardId.Strike, CardId.Strike,
+        CardId.Defend, CardId.Defend, CardId.Defend, CardId.Bash, CardId.ShrugItOff,
+        CardId.BurningPact, CardId.SwordBoomerang, CardId.FeelNoPain];
 
     // Replicate the fixed recipes in PolicyExperiment / RolloutStrategyExperiment /
     // InformationDiagnosticsExperiment without changing their historical benchmark code.
@@ -46,9 +77,7 @@ public static class ScenarioCatalog
             state.CreateCreature(EntityType.Enemy, 0, hp);
 
         int pact = -1;
-        CardId[] deck = [CardId.Strike, CardId.Strike, CardId.Strike, CardId.Strike,
-            CardId.Defend, CardId.Defend, CardId.Defend, CardId.Bash, CardId.ShrugItOff,
-            CardId.BurningPact, CardId.SwordBoomerang, CardId.FeelNoPain];
+        CardId[] deck = PolicyDeck();
         foreach (var definition in deck)
         {
             int id = state.CreateCard((int)definition, PileType.Draw);

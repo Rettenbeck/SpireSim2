@@ -1,0 +1,43 @@
+{
+  "format": "SpireSim2.scenario",
+  "schemaVersion": 1,
+  "ruleset": "SpireSim2-Ironclad-6.3b.3",
+  "name": "Ironclad exhaust lab (synthetic)",
+  "seed": "50",
+  "shuffleDeck": true,
+  "player": {
+    "maxHp": 80,
+    "hp": 62,
+    "strength": 0,
+    "dexterity": 0,
+    "weak": 0,
+    "vulnerable": 0,
+    "stars": 0,
+    "openingEnergy": 4,
+    "openingBlock": null
+  },
+  "enemies": [
+    { "maxHp": 36, "hp": 36, "strength": 1, "block": 0, "weak": 0, "vulnerable": 0, "definitionId": 0 },
+    { "maxHp": 40, "hp": 40, "strength": 0, "block": 0, "weak": 0, "vulnerable": 0, "definitionId": 0 }
+  ],
+  "deck": [
+    { "cardId": "Strike", "upgraded": false },
+    { "cardId": "Strike", "upgraded": false },
+    { "cardId": "Defend", "upgraded": false },
+    { "cardId": "Defend", "upgraded": true },
+    { "cardId": "Bash", "upgraded": false },
+    { "cardId": "ShrugItOff", "upgraded": true },
+    { "cardId": "BurningPact", "upgraded": false },
+    { "cardId": "BurningPact", "upgraded": true },
+    { "cardId": "TrueGrit", "upgraded": true },
+    { "cardId": "PommelStrike", "upgraded": true },
+    { "cardId": "SwordBoomerang", "upgraded": false },
+    { "cardId": "AshenStrike", "upgraded": false },
+    { "cardId": "SecondWind", "upgraded": false },
+    { "cardId": "FeelNoPain", "upgraded": false },
+    { "cardId": "DarkEmbrace", "upgraded": false }
+  ],
+  "startingBuffs": [
+    { "buffId": "FeelNoPain", "amount": 3 }
+  ]
+}

@@ -104,3 +104,9 @@ Five InformationDiagnosticsTests (251 expected): deterministic plain/timed/proje
 
 ## 7.1
 14 headless WorkbenchTests (6 fixture+view parity cases, 2 direct-engine sequence/reset parity cases, 6 facts: suspended selection, draw/debug nonmutation + detached copy, targeted identity + illegal rejection, defeat, victory, load/failure/reset). Expected total 465, pending actual Windows execution. Existing 451 were user validated on the unchanged core/search baseline. WPF is not referenced by tests. Build complete solution and run tests via `dotnet test SpireSim2.Tests -c Release`. Manual smoke checklist in Workbench.md. No BDN rerun required: Core, GameData, Search, Benchmarks and Console source unchanged; new projections only occur in client. No measured UI responsiveness or local build claimed.
+
+
+7.1 validated: user reported all 465 tests passing and successful, intuitive WPF client operation including DPending/Burning Pact. No engine/search changes.
+
+## 7.2a
+43 added headless ScenarioEditorTests cases (5 template parity, 2 JSON deterministic continuation, 7 facts including catalog, ordered deck/stats, opening overrides, terminal opening isolation, recipe ownership/reset, pending fixture rejection, real file save/load and invalid save, 20 rejected recipe cases, 9 strict JSON cases = 43). Expected total 508; compilation/execution pending Windows user. No WPF dependency in tests. No benchmark rerun because engine, GameData, Search, Console and Benchmarks unchanged. Smoke tests in Workbench.md. Existing 465 tests retained.

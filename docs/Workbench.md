@@ -1,4 +1,4 @@
-# Combat Workbench — Phase 7.1 candidate
+# Combat Workbench — Phase 7.2a candidate
 
 ## Start on Windows
 From the extracted SpireSim2 directory:
@@ -7,7 +7,7 @@ dotnet build SpireSim2.sln -c Release
 dotnet test SpireSim2.Tests -c Release
 dotnet run --project SpireSim2.Workbench.Wpf -c Release
 ```
-Alternatively select SpireSim2.Workbench.Wpf as Visual Studio startup project. Windows .NET 8 Desktop targeting/runtime components required; restore as usual. On other platforms the headless tests can be run directly without WPF. No local SDK/WPF execution was available during authoring; test/build and visual smoke validation must be done on Windows. Expected total: 465 tests (451 baseline + 14 headless).
+Alternatively select SpireSim2.Workbench.Wpf as Visual Studio startup project. Windows .NET 8 Desktop targeting/runtime components required; restore as usual. On other platforms the headless tests can be run directly without WPF. 7.1 was validated by the user (465/465 and working GUI). No local SDK/WPF execution was available for 7.2a; build/test/visual smoke validation must be done on Windows. Expected total: 508 tests (465 + 43 new).
 
 ## Controls
 - Scenario dropdown + seed (unsigned 64-bit integer) + Load scenario create/start a new fight. Reset combat restores the currently loaded *started* snapshot, including RNG, piles and pending choice; changing the input alone does not affect the current fight.
@@ -27,4 +27,20 @@ Alternatively select SpireSim2.Workbench.Wpf as Visual Studio startup project. W
 6. Send build/test result, any exceptions and qualitative UI feedback. No new benchmark sweep demanded in 7.1 because the engine and search code are unchanged.
  
 ## Scope
-Manual client only. Future 7.2 editable scenarios and versioned serialization, 7.3 search modes, 7.4 debug/comfort features, 7.5 foundational *descriptive* combat stats before enemy expansion. No source rule changes, no game UI reproduction. Current labels English to match code and card definition identifiers.
+Manual client with editable initial scenarios. 7.2b lossless current combat snapshot separately, 7.3 search modes, 7.4 debug/comfort features, 7.5 foundational *descriptive* combat stats before enemy expansion. No source rule changes, no game UI reproduction. Current labels English to match code and card definition identifiers.
+
+## 7.2a — editor and scenario files
+- **Scenario editor…** opens a detached draft of the currently loaded *initial* scenario, not the current hand/HP. Choose card(s) by filter and picker, quantity and upgrade checkbox; Add card(s), select a row to toggle upgrade/remove/reorder. Clear deck replaces the draft deck. Identical cards are distinct rows. Last row drawn first if shuffle unchecked (Innate/effects still apply).
+- Player tab: HP/max HP, Strength/Dexterity, weak/vulnerable, stars; leave optional opening block/energy blank for normal engine results. These overrides affect only the initial resolved decision.
+- Enemies tab: select or enter row fields then **Add** or **Update selected** to apply them; reorder/remove. All enemies still definition0 six-base-attack dummies. Starting buffs tab: choose buff/amount, Add/replace, remove/reorder. These exist before combat; the real engine may trigger/expire them at turn start. Unique buffs amount1.
+- Save scenario JSON in editor saves the draft only; Cancel never applies draft to active combat. Start combat validates and starts new fight. Open scenario JSON from main window opens the loaded recipe in editor for review, then start. Save initial scenario exports currently loaded recipe (even after playing); not the current state. Example `examples/ironclad-lab.scenario.json` can be opened as a test.
+- Custom active scenario appears in the main dropdown; change seed + Load scenario to regenerate the same recipe; Reset always restores exact started state. Loading a built-in replaces the active custom recipe, so save it first if desired. DPending cannot be exported as a recipe; its editor opens D before the scripted action, with explicit notice.
+- Read [Scenario file contract](ScenarioFiles.md) for schema and bounds.
+
+### 7.2a smoke checklist
+1. Run the existing 7.1 smoke tests and report regressions. Load Starter, open editor, clear deck and add a few copies of different cards, toggle one upgrade, reorder. Search for Break and Corruption. Cancel after changing something; verify active fight unchanged.
+2. Build custom fight with six or more cards and shuffle disabled; change player HP and enemy count/HP/strength, apply enemy edits with Update selected. Add Pyre to Starting buffs. Leave opening energy blank: Pyre modifies normal turn-start energy. Set opening energy 1 and block 12 in another test: these override only the initial resolved decision. Verify enemy stats and draw order (bottom→top, last listed first, subject to Innate).
+3. Save draft with distinct name and seed in JSON, Start combat, take actions, save initial scenario. Open original JSON, inspect fields, Start; compare initial state. Reset same custom; change seed + Load scenario; check opening shuffle changes when appropriate. Open included example JSON.
+4. Attempt invalid HP, empty deck/enemy list, duplicate/invalid buff or malformed/version-incompatible file (validation errors, no active state mutation). In DPending, check original selection, disabled Save initial scenario and editor notice that ordinary D is used.
+5. Please report 508 expected tests, usability and errors. No benchmark sweep required.
+
