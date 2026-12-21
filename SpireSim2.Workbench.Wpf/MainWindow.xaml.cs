@@ -159,6 +159,39 @@ public partial class MainWindow : Window
         catch (Exception ex) { StatusText.Text = $"Unable to save scenario: {ex.Message}"; }
     }
 
+    private const string SnapshotFilter = "SpireSim2 combat snapshot (*.combat.json)|*.combat.json|JSON files (*.json)|*.json";
+
+    private void OpenSnapshot_Click(object sender, RoutedEventArgs e)
+    {
+        try
+        {
+            var dialog = new OpenFileDialog { Filter = SnapshotFilter, CheckFileExists = true };
+            if (dialog.ShowDialog(this) != true) return;
+            session.LoadSnapshot(CombatSnapshotJson.LoadFile(dialog.FileName));
+            SyncScenarioPicker();
+            history.Clear();
+            Refresh();
+            StatusText.Text = $"Loaded exact combat: {Path.GetFileName(dialog.FileName)}. Reset checkpoint restored; recent actions cleared.";
+        }
+        catch (Exception ex) { StatusText.Text = $"Unable to open combat snapshot: {ex.Message}"; }
+    }
+
+    private void SaveSnapshot_Click(object sender, RoutedEventArgs e)
+    {
+        try
+        {
+            var dialog = new SaveFileDialog
+            {
+                Filter = SnapshotFilter, DefaultExt = ".combat.json", AddExtension = true,
+                FileName = "combat.combat.json", OverwritePrompt = true
+            };
+            if (dialog.ShowDialog(this) != true) return;
+            CombatSnapshotJson.SaveFile(dialog.FileName, session.CaptureSnapshot());
+            StatusText.Text = $"Saved exact current combat and Reset checkpoint: {Path.GetFileName(dialog.FileName)}.";
+        }
+        catch (Exception ex) { StatusText.Text = $"Unable to save combat snapshot: {ex.Message}"; }
+    }
+
     private void Hand_SelectionChanged(object sender, SelectionChangedEventArgs e)
     {
         if (refreshing || view is null || HandGrid.SelectedItem is not CardView card) return;

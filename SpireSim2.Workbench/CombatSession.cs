@@ -74,6 +74,24 @@ public sealed class CombatSession
         (CanExportScenario ? ScenarioCatalog.CreateEditable(Scenario, Seed) :
             throw new InvalidOperationException("DPending is a suspended combat, not an editable initial scenario."));
 
+    public CombatSnapshotDocument CaptureSnapshot() => new()
+    {
+        Scenario = Scenario, Seed = Seed, InitialScenario = customScenario?.DetachedCopy(),
+        Initial = initial.CaptureSnapshot(), Current = state.CaptureSnapshot()
+    };
+
+    public void LoadSnapshot(CombatSnapshotDocument document)
+    {
+        // Both worlds and detached metadata must validate before committing.
+        // Do not call StartCombat or regenerate a recipe/seed.
+        var (reset, working, recipe) = CombatSnapshotJson.Restore(document, data);
+        initial = reset;
+        state = working;
+        customScenario = recipe;
+        Scenario = document.Scenario;
+        Seed = document.Seed;
+    }
+
     public void Reset() => state = initial.Clone();
 
     // Detached world for tests and future privileged diagnostics; never hand it

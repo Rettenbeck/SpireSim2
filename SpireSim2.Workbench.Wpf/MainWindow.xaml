@@ -40,6 +40,8 @@
                     <Button Content="Scenario editor…" Click="EditScenario_Click"/>
                     <Button Content="Open scenario JSON…" Click="OpenScenario_Click"/>
                     <Button x:Name="SaveScenarioButton" Content="Save initial scenario…" Click="SaveScenario_Click"/>
+                    <Button Content="Open combat snapshot…" Click="OpenSnapshot_Click"/>
+                    <Button Content="Save combat snapshot…" Click="SaveSnapshot_Click"/>
                 </WrapPanel>
             </Grid>
         </Border>

@@ -1,4 +1,4 @@
-# Combat Workbench — Phase 7.2a candidate
+# Combat Workbench — Phase 7.2b candidate
 
 ## Start on Windows
 From the extracted SpireSim2 directory:
@@ -7,7 +7,7 @@ dotnet build SpireSim2.sln -c Release
 dotnet test SpireSim2.Tests -c Release
 dotnet run --project SpireSim2.Workbench.Wpf -c Release
 ```
-Alternatively select SpireSim2.Workbench.Wpf as Visual Studio startup project. Windows .NET 8 Desktop targeting/runtime components required; restore as usual. On other platforms the headless tests can be run directly without WPF. 7.1 was validated by the user (465/465 and working GUI). No local SDK/WPF execution was available for 7.2a; build/test/visual smoke validation must be done on Windows. Expected total: 508 tests (465 + 43 new).
+Alternatively select SpireSim2.Workbench.Wpf as Visual Studio startup project. Windows .NET 8 Desktop targeting/runtime components required; restore as usual. On other platforms the headless tests can be run directly without WPF. 7.1 was validated by the user (465/465 and working GUI). 7.2a manual GUI validated by the user; 508 expected, exact unit-test count not supplied. No local SDK/WPF execution for 7.2b; build/test/visual smoke validation must be done on Windows. Expected total: 562 (465 + 43 + 54).
 
 ## Controls
 - Scenario dropdown + seed (unsigned 64-bit integer) + Load scenario create/start a new fight. Reset combat restores the currently loaded *started* snapshot, including RNG, piles and pending choice; changing the input alone does not affect the current fight.
@@ -27,7 +27,7 @@ Alternatively select SpireSim2.Workbench.Wpf as Visual Studio startup project. W
 6. Send build/test result, any exceptions and qualitative UI feedback. No new benchmark sweep demanded in 7.1 because the engine and search code are unchanged.
  
 ## Scope
-Manual client with editable initial scenarios. 7.2b lossless current combat snapshot separately, 7.3 search modes, 7.4 debug/comfort features, 7.5 foundational *descriptive* combat stats before enemy expansion. No source rule changes, no game UI reproduction. Current labels English to match code and card definition identifiers.
+Manual client with editable initial scenarios and separate lossless current combat snapshots (7.2b). Next 7.3 search modes, 7.4 debug/comfort features, 7.5 foundational *descriptive* combat stats before enemy expansion. No source rule changes, no game UI reproduction. Current labels English to match code and card definition identifiers.
 
 ## 7.2a — editor and scenario files
 - **Scenario editor…** opens a detached draft of the currently loaded *initial* scenario, not the current hand/HP. Choose card(s) by filter and picker, quantity and upgrade checkbox; Add card(s), select a row to toggle upgrade/remove/reorder. Clear deck replaces the draft deck. Identical cards are distinct rows. Last row drawn first if shuffle unchecked (Innate/effects still apply).
@@ -42,5 +42,16 @@ Manual client with editable initial scenarios. 7.2b lossless current combat snap
 2. Build custom fight with six or more cards and shuffle disabled; change player HP and enemy count/HP/strength, apply enemy edits with Update selected. Add Pyre to Starting buffs. Leave opening energy blank: Pyre modifies normal turn-start energy. Set opening energy 1 and block 12 in another test: these override only the initial resolved decision. Verify enemy stats and draw order (bottom→top, last listed first, subject to Innate).
 3. Save draft with distinct name and seed in JSON, Start combat, take actions, save initial scenario. Open original JSON, inspect fields, Start; compare initial state. Reset same custom; change seed + Load scenario; check opening shuffle changes when appropriate. Open included example JSON.
 4. Attempt invalid HP, empty deck/enemy list, duplicate/invalid buff or malformed/version-incompatible file (validation errors, no active state mutation). In DPending, check original selection, disabled Save initial scenario and editor notice that ordinary D is used.
-5. Please report 508 expected tests, usability and errors. No benchmark sweep required.
+5. Manual smoke done by user; 508 expected tests (exact count unreported). No benchmark sweep required.
 
+
+
+## 7.2b — exact current combat saves
+**Save combat snapshot…** creates a .combat.json file at any decision or terminal screen, including DPending; it saves the exact visible *and hidden* world and original Reset checkpoint (not the recent action display). **Open combat snapshot…** loads directly without Scenario Editor or new combat start. The scenario and seed picker sync to saved metadata. Invalid/incompatible snapshot files leave the current fight and reset state untouched. Reset restores the saved session's original started state (for DPending, the original suspended choice). Save initial scenario continues to export only the recipe, not progress; disabled for DPending. The recent action list is cleared on open; debug draw-order toggle remains a UI setting. See [CombatSnapshots.md](CombatSnapshots.md).
+
+### 7.2b smoke checklist
+1. Load a custom scenario, play several cards and End turn. Save initial scenario and combat snapshot under distinct names. Note HP, resources, hand, zones and legal actions; optionally reveal debug draw order. Take more actions, open the combat snapshot; check every noted value and action. Repeat those same actions; compare their outcomes. Reset: original opening returns, not the saved mid-combat state.
+2. Load DPending (seed 50), save combat snapshot without answering the pending choice. Select a card; note resulting hand, exhaust, Play and energy. Reopen; the exact same legal selection and queued effects should be displayed. Repeat selection; identical result. Reset returns the initial suspended choice. Save initial scenario stays disabled, but combat snapshot available.
+3. Save a custom scenario with a random attack/generation card or reshuffle. Open and repeat the same action(s); verify random targets/generated cards/draw order match. Open a terminal victory/defeat snapshot; no actions available, Reset works.
+4. Cancel Open/Save dialogs and attempt to open a .scenario.json as a snapshot or a corrupted/incompatible copy of a snapshot; current state remains intact. Confirm custom recipe metadata still editable/exportable after a valid load.
+5. Please report build and expected 562 tests, plus any GUI issues. No benchmark sweep required because no normal simulation/search method is changed.

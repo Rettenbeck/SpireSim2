@@ -1,6 +1,6 @@
 namespace SpireSim2.Core;
 
-public sealed class CombatState
+public sealed partial class CombatState
 {
     public const int InvalidEntityId=-1;
     private readonly Buffer<Entity> entities=new();
