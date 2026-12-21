@@ -14,6 +14,7 @@ public partial class MainWindow : Window
     private readonly ObservableCollection<string> history = new();
     private CombatView? view;
     private bool refreshing;
+    private SearchWindow? searchWindow;
 
     public MainWindow()
     {
@@ -21,7 +22,7 @@ public partial class MainWindow : Window
         SyncScenarioPicker();
         HistoryList.ItemsSource = history;
         Refresh();
-        StatusText.Text = "Select an action, then execute it. Synthetic test enemies; no search in this release.";
+        StatusText.Text = "Select a legal action or open action analysis. Synthetic test enemies.";
     }
 
     private void Refresh()
@@ -62,6 +63,7 @@ public partial class MainWindow : Window
             SaveScenarioButton.IsEnabled = session.CanExportScenario;
         }
         finally { refreshing = false; }
+        searchWindow?.Synchronize();
     }
 
     private void Load_Click(object sender, RoutedEventArgs e)
@@ -192,6 +194,30 @@ public partial class MainWindow : Window
         catch (Exception ex) { StatusText.Text = $"Unable to save combat snapshot: {ex.Message}"; }
     }
 
+    private void OpenSearch_Click(object sender, RoutedEventArgs e)
+    {
+        if (searchWindow is not null)
+        {
+            searchWindow.Activate();
+            return;
+        }
+        var window = new SearchWindow(session, ApplyRecommendation) { Owner = this };
+        searchWindow = window;
+        window.Closed += (_, _) => { if (ReferenceEquals(searchWindow, window)) searchWindow = null; };
+        window.Show(); // modeless: MainWindow remains interactive
+    }
+
+    private void ApplyRecommendation(CombatSearchReport report)
+    {
+        var row = view?.Actions.FirstOrDefault(a => a.Action == report.Recommendation);
+        if (!session.IsCurrent(report) || row is null)
+        {
+            StatusText.Text = "Search recommendation is no longer applicable.";
+            return;
+        }
+        Apply(row, report);
+    }
+
     private void Hand_SelectionChanged(object sender, SelectionChangedEventArgs e)
     {
         if (refreshing || view is null || HandGrid.SelectedItem is not CardView card) return;
@@ -244,12 +270,12 @@ public partial class MainWindow : Window
             Apply(action);
     }
 
-    private void Apply(ActionView row)
+    private void Apply(ActionView row, CombatSearchReport? recommendation = null)
     {
         try
         {
             int turn = view?.Turn ?? 0;
-            if (!session.TryApply(row.Action))
+            if (!(recommendation is null ? session.TryApply(row.Action) : session.TryApplyRecommendation(recommendation)))
             {
                 Refresh();
                 StatusText.Text = "The action is no longer legal. State unchanged.";

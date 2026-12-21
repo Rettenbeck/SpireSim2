@@ -1,7 +1,6 @@
 using SpireSim2.Core;
 using SpireSim2.GameData;
 using System.Globalization;
-using System.Text.RegularExpressions;
 
 namespace SpireSim2.Workbench;
 
@@ -29,6 +28,8 @@ public sealed class CombatSession
     private CombatState state;
     private CombatState initial;
     private ScenarioDefinition? customScenario;
+    private readonly object sessionKey = new();
+    public long Revision { get; private set; }
     public ScenarioId Scenario { get; private set; }
     public ulong Seed { get; private set; }
     public string ScenarioName => customScenario?.Name ?? Scenario.ToString();
@@ -52,6 +53,7 @@ public sealed class CombatSession
         Scenario = scenario;
         Seed = seed;
         customScenario = null;
+        Revision++;
     }
 
     public void Load(ScenarioDefinition scenario)
@@ -67,6 +69,7 @@ public sealed class CombatSession
         customScenario = definition;
         Scenario = ScenarioId.Custom;
         Seed = definition.Seed;
+        Revision++;
     }
 
     public ScenarioDefinition GetInitialScenario() =>
@@ -90,9 +93,37 @@ public sealed class CombatSession
         customScenario = recipe;
         Scenario = document.Scenario;
         Seed = document.Seed;
+        Revision++;
     }
 
-    public void Reset() => state = initial.Clone();
+    public void Reset()
+    {
+        state = initial.Clone();
+        Revision++;
+    }
+
+    /// <summary>Capture on the session-owning thread; Run may run on a worker.
+    /// No worker can access this session or mutate its state.</summary>
+    public PreparedCombatSearch PrepareSearch(CombatSearchOptions options)
+    {
+        ArgumentNullException.ThrowIfNull(options);
+        options.Validate();
+        if (state.Outcome != CombatOutcome.Ongoing)
+            throw new InvalidOperationException("Combat is over.");
+        var actions = new CombatAction[simulator.GetLegalActions(state, Span<CombatAction>.Empty)];
+        simulator.GetLegalActions(state, actions);
+        if (actions.Length == 0) throw new InvalidOperationException("No legal actions at this decision.");
+        return new PreparedCombatSearch(data, state, sessionKey, Revision, options,
+            actions.Select(a => new ActionView(a, ActionLabel(a))).ToArray());
+    }
+
+    public bool IsCurrent(CombatSearchReport report) =>
+        ReferenceEquals(report.SessionKey, sessionKey) && report.Revision == Revision;
+
+    /// <summary>Only a result belonging to this exact session revision may be
+    /// applied. Revalidate legality through the normal transactional path.</summary>
+    public bool TryApplyRecommendation(CombatSearchReport report) =>
+        IsCurrent(report) && !report.Cancelled && report.Recommendation is CombatAction action && TryApply(action);
 
     // Detached world for tests and future privileged diagnostics; never hand it
     // directly to a restricted policy without constructing an observation.
@@ -106,6 +137,7 @@ public sealed class CombatSession
         var next = state.Clone();
         simulator.ApplyAction(next, action);
         state = next;
+        Revision++;
         return true;
     }
 
@@ -125,7 +157,7 @@ public sealed class CombatSession
             if (def.Retain) flags.Add("Retain");
             if (def.Innate) flags.Add("Innate");
             foreach (var effect in def.Effects)
-                flags.Add($"{Humanize(effect.Type.ToString())} ({effect.Value}, {effect.SecondaryValue})");
+                flags.Add($"{DisplayNames.Humanize(effect.Type.ToString())} ({effect.Value}, {effect.SecondaryValue})");
             string attributes = AttributesOf(id);
             if (attributes.Length > 0) flags.Add(attributes);
             return new(id, CardName(id), def.Type.ToString(), cost, string.Join(" · ", flags), playable.Contains(id));
@@ -180,7 +212,7 @@ public sealed class CombatSession
     private string CardName(int id)
     {
         var definition = simulator.GetCardDefinition(state, id);
-        return $"{Humanize(definition.Id.ToString())}{(state.Card(id).Upgraded ? "+" : "")}";
+        return $"{DisplayNames.Card(definition.Id)}{(state.Card(id).Upgraded ? "+" : "")}";
     }
 
     private static string EnemyName(int id) => $"Test enemy #{id}";
@@ -218,8 +250,8 @@ public sealed class CombatSession
             if (entity.OwnerId != id || entity.Type is not (EntityType.Buff or EntityType.Relic or EntityType.Potion)) continue;
             string name = entity.Type switch
             {
-                EntityType.Buff => Humanize(((BuffId)entity.DefinitionId).ToString()),
-                EntityType.Relic => Humanize(((RelicId)entity.DefinitionId).ToString()),
+                EntityType.Buff => DisplayNames.Humanize(((BuffId)entity.DefinitionId).ToString()),
+                EntityType.Relic => DisplayNames.Humanize(((RelicId)entity.DefinitionId).ToString()),
                 _ => $"Potion {entity.DefinitionId}"
             };
             items.Add($"{name} × {state.Owned(i).Amount}");
@@ -227,5 +259,4 @@ public sealed class CombatSession
         return items.Count == 0 ? "No active modifiers" : string.Join(" · ", items);
     }
 
-    private static string Humanize(string text) => Regex.Replace(text, "(?<=[a-z0-9])(?=[A-Z])", " ");
 }

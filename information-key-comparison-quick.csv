@@ -1,3 +1,0 @@
-Context,WorldSeed,SearchSeed,Budget,Completed,Incomplete,StopReason,Wins,Losses,RecommendationType,RecommendationCardId,RecommendationTargetId,MeanFitness,Nodes,SearchActions,TreeActions,RolloutActions,KeyCalls,KeyHits,KeyMisses,KeyCharacters,KeyIntegers,ReferenceMs,CompactMs,ReferenceKeyMs,CompactKeyMs,ReferenceLookupMs,CompactLookupMs,ReferenceExpansionMs,CompactExpansionMs
-Opening,50,123,600,600,0,IterationLimit,0,600,EndTurn,-1,-1,-1,601,11613,1564,10049,1564,964,600,1423300,254377,88.1223,56.1778,30.0995,5.8231,0.9656,0.3303,2.5257,4.0518
-Pending,50,123,600,600,0,IterationLimit,0,600,SelectCard,10,-1,-1,601,11614,1035,10579,1035,435,600,930350,166014,73.5133,50.4262,17.3503,3.6782,0.3752,0.1839,5.353,1.7521

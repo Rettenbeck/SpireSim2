@@ -1,9 +1,0 @@
-Scenario,SearchSeed,Budget,Mode,OptimalFitness,RecommendedFitness,Regret,Optimal,Recommendation,BestFitness,Completed,Incomplete,Actions,Nodes,StopReason,ElapsedMs,Hits
-Small,0,100,Tree,1,1,0,True,PlayCard:2:1,1,100,0,224,16,IterationLimit,3.5568,
-Small,0,100,Graph,1,1,0,True,PlayCard:2:1,1,100,0,224,12,IterationLimit,5.8036,0
-Small,1,100,Graph,1,1,0,True,PlayCard:2:1,1,100,0,239,21,IterationLimit,0.8591,0
-Small,1,100,Tree,1,1,0,True,PlayCard:2:1,1,100,0,239,22,IterationLimit,0.6931,
-ProvenWin,0,100,Tree,1,1,0,True,PlayCard:6:2,1,100,0,283,82,IterationLimit,0.8435,
-ProvenWin,0,100,Graph,1,1,0,True,PlayCard:4:3,1,100,0,288,47,IterationLimit,1.7284,10
-ProvenWin,1,100,Graph,1,1,0,True,PlayCard:4:2,1,100,0,285,52,IterationLimit,1.0957,13
-ProvenWin,1,100,Tree,1,1,0,True,PlayCard:5:1,1,100,0,282,86,IterationLimit,0.8678,

@@ -42,6 +42,7 @@
                     <Button x:Name="SaveScenarioButton" Content="Save initial scenario…" Click="SaveScenario_Click"/>
                     <Button Content="Open combat snapshot…" Click="OpenSnapshot_Click"/>
                     <Button Content="Save combat snapshot…" Click="SaveSnapshot_Click"/>
+                    <Button Content="Analyze actions…" Click="OpenSearch_Click" Style="{StaticResource PrimaryButton}"/>
                 </WrapPanel>
             </Grid>
         </Border>

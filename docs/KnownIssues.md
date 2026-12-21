@@ -1,6 +1,6 @@
 # Known issues and open assumptions
 ## P0 — current validation and assumptions
-- Engine 3b validated by user: 205/205 for both variants. Latest validated search baseline 6.3b.3: 451/451. 7.1 Workbench validated: 465/465 and working WPF client; 7.2a user manual GUI validated; 508 expected (exact count not reported). 7.2b candidate expects 562, Windows build/tests/GUI pending.
+- Engine 3b validated by user: 205/205 for both variants. Latest validated search baseline 6.3b.3: 451/451. 7.1 Workbench validated: 465/465 and working WPF client; 7.2a validated 508/508 and GUI; 7.2b validated 562/562 and GUI by user. 7.3a candidate expects 615, Windows build/tests/GUI pending.
 - Unmovable assumptions: zero gain does not consume; mid-turn additional stacks increase quota; replay is a separate execution. Evil Eye split applies Dexterity to each gain (not independently game-confirmed). Rage excluded explicitly. Replay tested in candidate; nested execution audit remains incomplete.
 - NextFreeAttack on free autoplay remains unconfirmed; current consumption retained. X and star payment rules confirmed. Additional cost/replay interactions require validation.
 - Character pools use player DefinitionId; 0 Ironclad, unregistered character returns empty (no generation). Regent pool not available. Workbook name sets audited, no live-game validation.
@@ -70,13 +70,13 @@ Future live adapter needs explicit budget/coverage fallback design and separate 
 
 
 ## 7.1
-- 7.1 WPF manual client validated by user; 7.2a adds editable synthetic scenarios and initial recipe JSON. 7.2b introduces running-combat snapshots; no live-game adapter, interactive solver or analytics yet.
+- 7.1 WPF manual client validated by user; 7.2a adds editable synthetic scenarios and initial recipe JSON. 7.2b introduces running-combat snapshots; 7.3a introduces interactive action analysis. No live-game adapter, automatic play or analytics yet.
 - Printed card costs and raw effect tuples are definition metadata, not modified-cost or calculated-damage previews; legal actions are authoritative. Enemies display fixed base attack, not final damage or realistic AI. Hidden draw order toggle is privileged debug display only; no live information-fairness claim for the UI.
 - Manual action history is a bounded display, not lossless replay. Scenario reset restores the exact initial started state; controlled DPending intentionally resets to an interrupted card, not to before combat. Future statistics and serialization must handle these boundaries explicitly.
 
 
 ## 7.2a
-- WPF editor/codec manually validated by user (SDK/Windows GUI unavailable to author; test count not reported). Strict scenario format is versioned to the current definition set, not actual game save data. No arbitrary foreign definitions, relic/potion imports, generated encounter behaviors, mid-fight edits or lossless runtime snapshots in the recipe format.
+- WPF editor/codec manually validated by user, 508/508 tests (SDK/Windows GUI unavailable to author). Strict scenario format is versioned to the current definition set, not actual game save data. No arbitrary foreign definitions, relic/potion imports, generated encounter behaviors, mid-fight edits or lossless runtime snapshots in the recipe format.
 - Starting buffs are raw pre-existing entities with amounts only; no prior card execution, per-buff historic attributes, or dynamic provenance. Turn-start reactions may change/expire them, and Innate affects exact opening order. Resource overrides are intentional lab-only once at normal resolved opening; not a new game rule. DPending cannot be exported as a pre-combat recipe; edit ordinary D instead.
 - Caps (500 deck cards, 16 enemies, HP/modifier limits, 1 MiB JSON) are Workbench authoring bounds, not simulator/game limits. Valid recipe validation does not guarantee every possible subsequent action succeeds or that game rules match. Starting effect-chain errors leave active state unchanged. JSON saves initial setups; current combat storage and exact continuation use the separate 7.2b format.
 
@@ -84,4 +84,10 @@ Future live adapter needs explicit budget/coverage fallback design and separate 
 ## 7.2b
 - Snapshot v1 is a privileged exact simulator state, not actual game save data, observation, replay or a portable ruleset-independent format. Explicit incompatible schema/ruleset rejection; no migration or checksum/authenticity guarantee. Preserve old versions or implement explicit migration when logical values or definitions change.
 - Core restoration requires a started state with one player and the matching GameData. Workbench requires terminal or legal-decision boundaries (including suspended decisions); no client effect stepping yet. Validation is structural/definition-aware, not a proof of historical reachability, complete semantic consistency or safe/terminating execution for arbitrarily edited continuations. Opaque entity types that lack definition registries remain opaque; no new content implied. Recent actions, search state, UI settings and run-level information are outside the format.
-- 16 MiB snapshot JSON cap, max depth32. Historical typed slots/tombstones are retained; capacities are not. File size grows with allocations. Treat snapshots as trusted lab checkpoints rather than an import format for untrusted arbitrary state. No build/test/GUI execution in author environment; 562 expected. 
+- 16 MiB snapshot JSON cap, max depth32. Historical typed slots/tombstones are retained; capacities are not. File size grows with allocations. Treat snapshots as trusted lab checkpoints rather than an import format for untrusted arbitrary state. User validated 562/562 and manual snapshot checks. 
+
+
+## 7.3a
+- Current restricted observation model knows identities/attributes and samples unknown draw ordering/future PCG streams; no inference/tracking of genuine known top/bottom positions in Workbench (debug Reveal does not inform searches). Simple supported pending contexts only. Nested/reserved continuations fail explicitly. PIMC still susceptible to strategy fusion; ISMCTS still approximate. Privileged reference modes deliberately read the exact world and must not be used as live fair policies.
+- Strict WorldMean missing coverage remains no recommendation by default. Workbench-only opt-in pooled Visits fallback requires all root actions sampled at least once, not equal per-world coverage. It is an approximate alternative estimator and may pick a poor action; not a new algorithm default. Incomplete samples never synthesize reward. Time caps are cooperative around simulation actions; UI capture/presentation overhead excluded, long effect chains can overshoot.
+- Search returns one root action, not proof of optimality or calibrated probability. No automatic application, tree reuse, comparison orchestration, DFS/graph controls, live adapter or effect stepping yet. Session revision is ephemeral (not in snapshot), results invalidated on committed change. Cancellation discards recommendation; already executing simulation step may finish before worker returns. No SDK/WPF execution locally; user validation pending (615 total expected).

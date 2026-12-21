@@ -1,4 +1,0 @@
-Scenario,WorldSeed,SearchSeed,Mode,Worlds,IterationsPerWorld,Outcome,Fitness,Hp,Actions,Turns,Searches,PendingSearches,WorldsSearched,CompleteWorlds,CompletedIterations,SearchActions,MissingCoverage,SearchMs,ElapsedMs
-D,42,0,Random,1,0,Defeat,-1,0,16,5,0,0,0,0,0,0,0,0,6.9884
-D,42,0,PerfectVisits,1,30000,Victory,0.2875,23,27,7,27,0,27,27,810000,13093005,0,7870.2174,7870.4134
-D,42,0,PerfectIncumbent,1,30000,Victory,0.4625,37,37,9,37,1,37,37,1110000,19488180,0,11194.7205,11194.8367

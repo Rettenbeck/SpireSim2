@@ -1,4 +1,4 @@
-# Combat Workbench — Phase 7.2b candidate
+# Combat Workbench — Phase 7.3a candidate
 
 ## Start on Windows
 From the extracted SpireSim2 directory:
@@ -7,7 +7,7 @@ dotnet build SpireSim2.sln -c Release
 dotnet test SpireSim2.Tests -c Release
 dotnet run --project SpireSim2.Workbench.Wpf -c Release
 ```
-Alternatively select SpireSim2.Workbench.Wpf as Visual Studio startup project. Windows .NET 8 Desktop targeting/runtime components required; restore as usual. On other platforms the headless tests can be run directly without WPF. 7.1 was validated by the user (465/465 and working GUI). 7.2a manual GUI validated by the user; 508 expected, exact unit-test count not supplied. No local SDK/WPF execution for 7.2b; build/test/visual smoke validation must be done on Windows. Expected total: 562 (465 + 43 + 54).
+Alternatively select SpireSim2.Workbench.Wpf as Visual Studio startup project. Windows .NET 8 Desktop targeting/runtime components required; restore as usual. On other platforms the headless tests can be run directly without WPF. 7.1 was validated by the user (465/465 and working GUI). 7.2a validated 508/508 and manual GUI, 7.2b validated 562/562 and manual snapshots by the user. No local SDK/WPF execution for 7.3a; build/test/visual smoke validation must be done on Windows. Expected total: 615 (562 + 53).
 
 ## Controls
 - Scenario dropdown + seed (unsigned 64-bit integer) + Load scenario create/start a new fight. Reset combat restores the currently loaded *started* snapshot, including RNG, piles and pending choice; changing the input alone does not affect the current fight.
@@ -27,7 +27,7 @@ Alternatively select SpireSim2.Workbench.Wpf as Visual Studio startup project. W
 6. Send build/test result, any exceptions and qualitative UI feedback. No new benchmark sweep demanded in 7.1 because the engine and search code are unchanged.
  
 ## Scope
-Manual client with editable initial scenarios and separate lossless current combat snapshots (7.2b). Next 7.3 search modes, 7.4 debug/comfort features, 7.5 foundational *descriptive* combat stats before enemy expansion. No source rule changes, no game UI reproduction. Current labels English to match code and card definition identifiers.
+Manual client with editable initial scenarios and separate lossless current combat snapshots (7.2b). 7.3a adds modeless action analysis; next 7.3b assisted/automatic play and comparisons, 7.4 debug/comfort features, 7.5 foundational *descriptive* combat stats before enemy expansion. No source rule changes, no game UI reproduction. Current labels English to match code and card definition identifiers.
 
 ## 7.2a — editor and scenario files
 - **Scenario editor…** opens a detached draft of the currently loaded *initial* scenario, not the current hand/HP. Choose card(s) by filter and picker, quantity and upgrade checkbox; Add card(s), select a row to toggle upgrade/remove/reorder. Clear deck replaces the draft deck. Identical cards are distinct rows. Last row drawn first if shuffle unchecked (Innate/effects still apply).
@@ -42,7 +42,7 @@ Manual client with editable initial scenarios and separate lossless current comb
 2. Build custom fight with six or more cards and shuffle disabled; change player HP and enemy count/HP/strength, apply enemy edits with Update selected. Add Pyre to Starting buffs. Leave opening energy blank: Pyre modifies normal turn-start energy. Set opening energy 1 and block 12 in another test: these override only the initial resolved decision. Verify enemy stats and draw order (bottom→top, last listed first, subject to Innate).
 3. Save draft with distinct name and seed in JSON, Start combat, take actions, save initial scenario. Open original JSON, inspect fields, Start; compare initial state. Reset same custom; change seed + Load scenario; check opening shuffle changes when appropriate. Open included example JSON.
 4. Attempt invalid HP, empty deck/enemy list, duplicate/invalid buff or malformed/version-incompatible file (validation errors, no active state mutation). In DPending, check original selection, disabled Save initial scenario and editor notice that ordinary D is used.
-5. Manual smoke done by user; 508 expected tests (exact count unreported). No benchmark sweep required.
+5. Manual smoke and 508/508 tests done by user. No benchmark sweep required.
 
 
 
@@ -54,4 +54,15 @@ Manual client with editable initial scenarios and separate lossless current comb
 2. Load DPending (seed 50), save combat snapshot without answering the pending choice. Select a card; note resulting hand, exhaust, Play and energy. Reopen; the exact same legal selection and queued effects should be displayed. Repeat selection; identical result. Reset returns the initial suspended choice. Save initial scenario stays disabled, but combat snapshot available.
 3. Save a custom scenario with a random attack/generation card or reshuffle. Open and repeat the same action(s); verify random targets/generated cards/draw order match. Open a terminal victory/defeat snapshot; no actions available, Reset works.
 4. Cancel Open/Save dialogs and attempt to open a .scenario.json as a snapshot or a corrupted/incompatible copy of a snapshot; current state remains intact. Confirm custom recipe metadata still editable/exportable after a valid load.
-5. Please report build and expected 562 tests, plus any GUI issues. No benchmark sweep required because no normal simulation/search method is changed.
+5. User confirmed 562/562 and successful GUI checks. No benchmark sweep required because no normal simulation/search method is changed.
+
+
+## 7.3a — action analysis
+Open **Analyze actions…** to show the modeless analysis window. Choose a policy, total iteration cap, time limit (0 = no time cap; still iteration/action bounded), rollout weight, independent search seed; PIMC also chooses world count. Click Analyze actions. See legal root actions with visits, mean terminal fitness, sampled-world counts (PIMC only), recommended action and aggregate counters/stop reason. Apply recommendation explicitly commits one original legal action through the same session path as manual play; no action is taken automatically. Change settings to invalidate previous results. Manual action/load/reset during a running search cooperatively cancels and invalidates it, including identical reset states. Cancel search discards any result. Close window cancels. See [InteractiveSearch.md](InteractiveSearch.md) for mode semantics, restrictions and fallback.
+
+### 7.3a smoke checklist
+1. Open Starter seed 50, open analysis, run default restricted ISMCTS Visits. Verify root rows match main legal actions (including target IDs), visits/fraction of budget and mean fitness appear, one recommendation marked. No HP/energy/hand change until Apply recommendation; then normal action history/turn/piles update and old recommendation clears.
+2. On D (seed50), compare ISMCTS Visits/Mean and PIMC Visits/WorldMean with 6000 iterations, 15 worlds and time 0 (bounded by iterations/actions), weight16. Try a tiny budget (e.g. 15 total iterations with 15 worlds) for strict PIMC WorldMean: expect explicit no recommendation if any root/world coverage is missing. Enable optional Visits fallback and reanalyze; only if every action sampled may a fallback appear, explicitly marked. Do not treat incomparable means as equal-coverage. Try both privileged modes; warning must remain visible.
+3. DPending seed50: Analyze restricted and apply a selected exhaust choice; verify exact ID and continuation. Try a nested selection during Cascade on a custom deck; restricted unsupported case should report an error rather than switch policies or mutate the world.
+4. Start large bounded search (e.g. 100000 iterations, time 0), Cancel; verify responsive main UI and no applicable recommendation after cancellation. Repeat, manually End turn or Reset/load snapshot while running; verify cancellation/stale result discard even if loaded world is identical. Reanalyze after worker ends. Close/reopen analysis during search; terminal fights cannot start analysis.
+5. Check scenario editor picker/deck, hand and action labels for Expect A Fight. JSON retains ExpectAFight identifier. Invalid inputs should not change fight. Please report 615 expected tests and UI feedback. No benchmark sweep required.

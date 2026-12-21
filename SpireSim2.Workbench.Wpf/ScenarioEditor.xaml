@@ -147,7 +147,7 @@
                                Text="Each row is one card instance. Without shuffle, the last row is drawn first (subject to Innate and engine effects)."/>
                     <DataGrid Grid.Row="3" x:Name="DeckGrid">
                         <DataGrid.Columns>
-                            <DataGridTextColumn Header="Card" Binding="{Binding Value.CardId, Mode=OneWay}" Width="*"/>
+                            <DataGridTextColumn Header="Card" Binding="{Binding Name, Mode=OneWay}" Width="*"/>
                             <DataGridCheckBoxColumn Header="Upgraded" Binding="{Binding Value.Upgraded, Mode=OneWay}" Width="95"/>
                         </DataGrid.Columns>
                     </DataGrid>

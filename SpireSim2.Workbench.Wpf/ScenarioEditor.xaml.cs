@@ -1,7 +1,6 @@
 using System.Collections.ObjectModel;
 using System.Globalization;
 using System.IO;
-using System.Text.RegularExpressions;
 using System.Windows;
 using System.Windows.Controls;
 using Microsoft.Win32;
@@ -17,12 +16,13 @@ public partial class ScenarioEditor : Window
     public sealed class DraftRow<T>(T value)
     {
         public T Value { get; } = value;
+        public string Name => Value is ScenarioCard card ? DisplayNames.Card(card.CardId) : "";
     }
     private readonly ObservableCollection<DraftRow<ScenarioCard>> deck = new();
     private readonly ObservableCollection<DraftRow<ScenarioEnemy>> enemies = new();
     private readonly ObservableCollection<DraftRow<ScenarioBuff>> buffs = new();
     private readonly CardChoice[] choices = ScenarioBuilder.AllowedCards
-        .Select(id => new CardChoice(id, Regex.Replace(id.ToString(), "(?<=[a-z0-9])(?=[A-Z])", " ") +
+        .Select(id => new CardChoice(id, DisplayNames.Card(id) +
             (id == CardId.GiantRock ? " (generated)" : id == CardId.UnplayableStatus ? " (test status)" : ""))).ToArray();
     private bool ready;
     public ScenarioDefinition? Result { get; private set; }
