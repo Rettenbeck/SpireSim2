@@ -44,6 +44,7 @@
                     <Button Content="Save combat snapshot…" Click="SaveSnapshot_Click"/>
                     <Button Content="Open replay…" Click="OpenReplay_Click"/>
                     <Button Content="Save replay…" Click="SaveReplay_Click"/>
+                    <Button Content="Combat statistics…" Click="OpenStatistics_Click"/>
                     <Button Content="Analyze actions…" Click="OpenSearch_Click" Style="{StaticResource PrimaryButton}"/>
                 </WrapPanel>
             </Grid>

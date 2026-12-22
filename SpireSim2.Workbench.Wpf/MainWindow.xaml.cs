@@ -13,6 +13,7 @@ public partial class MainWindow : Window
     private CombatView? view;
     private bool refreshing;
     private SearchWindow? searchWindow;
+    private StatisticsWindow? statisticsWindow;
 
     public MainWindow()
     {
@@ -62,6 +63,7 @@ public partial class MainWindow : Window
         }
         finally { refreshing = false; }
         searchWindow?.Synchronize();
+        statisticsWindow?.Synchronize();
     }
 
     private void Load_Click(object sender, RoutedEventArgs e)
@@ -186,6 +188,19 @@ public partial class MainWindow : Window
             StatusText.Text = $"Saved exact current combat and Reset checkpoint: {Path.GetFileName(dialog.FileName)}.";
         }
         catch (Exception ex) { StatusText.Text = $"Unable to save combat snapshot: {ex.Message}"; }
+    }
+
+    private void OpenStatistics_Click(object sender, RoutedEventArgs e)
+    {
+        if (statisticsWindow is not null)
+        {
+            statisticsWindow.Activate();
+            return;
+        }
+        var window = new StatisticsWindow(session) { Owner = this };
+        statisticsWindow = window;
+        window.Closed += (_, _) => { if (ReferenceEquals(statisticsWindow, window)) statisticsWindow = null; };
+        window.Show();
     }
 
     private void OpenSearch_Click(object sender, RoutedEventArgs e)

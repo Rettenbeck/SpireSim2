@@ -127,3 +127,8 @@ Five InformationDiagnosticsTests (251 expected): deterministic plain/timed/proje
 
 ## 7.4
 55 additional headless WorkbenchHistoryTests cases (49 InlineData + 6 facts), 721 expected. Exact logical-state/typed cursors and RNG parity across all six fixtures and navigation; fresh re-execution after undo of random generation/targeting/reshuffle; pending and nested/synthetic optional decisions, branch truncation only on successful new commit; terminal undo/redo; replay cursor, retained capacity/omitted prefix and original reset checkpoint; manual and search/automatic provenance; stale results even after return to identical state; auto stop on undo; reset/load/snapshot clearing and detached DTOs; malformed replay including illegal redo suffix, strict JSON and atomic save. No local SDK/WPF; user build/tests/GUI pending. No new engine/search benchmark suite.
+
+
+7.4 user validated 721/721 and manual GUI without issues.
+## 7.5
+32 additional headless CombatStatisticsTests cases (19 InlineData + 13 facts), 753 expected. Exact logical state and RNG parity with null vs recording sink on six fixtures; opening/innate/listener draw, unread deck, no-draw, actual damage/overkill/block, Barricade, energy/reset/override/X cost, replays/autoplay, pending and unattributed effects, fatal retaliation/Feed, search isolation, automatic action/undo/branch, history prefix, partial recovery, failed load, upgrades. No local SDK/WPF. Four CombatMetricBenchmarks cases; unchanged baseline filters documented in CombatStatistics.md. A null sink adds no telemetry allocations by design but throughput must be measured, not inferred.

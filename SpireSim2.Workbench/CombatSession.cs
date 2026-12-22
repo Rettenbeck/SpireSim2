@@ -25,6 +25,23 @@ public sealed class CombatSession
 {
     private readonly SpireSim2.Core.GameData data = StarterData.Create();
     private readonly CombatSimulator simulator;
+    private readonly CombatStatisticsRecorder statistics = new();
+    private CombatStatisticsAccumulator initialStatistics;
+    private CombatStatisticsAccumulator statisticsPrefix;
+
+    private CombatState StartWithStatistics(Func<CombatState> factory, out CombatStatisticsAccumulator opening)
+    {
+        var started = statistics.Capture(factory, out opening);
+        opening.MarkOpening(started);
+        return started;
+    }
+
+    public CombatStatisticsView GetStatistics()
+    {
+        var aggregate = statisticsPrefix.Copy();
+        for (int i = 0; i < HistoryPosition; ++i) aggregate.Merge(history[i].Statistics);
+        return aggregate.View(state);
+    }
     private CombatState state;
     private CombatState initial;
     private ScenarioDefinition? customScenario;
@@ -54,8 +71,9 @@ public sealed class CombatSession
 
     public CombatSession(ScenarioId scenario = ScenarioId.Starter, ulong seed = 42)
     {
-        simulator = new CombatSimulator(data);
-        initial = ScenarioCatalog.CreateStarted(simulator, scenario, seed);
+        simulator = new CombatSimulator(data, statistics);
+        initial = StartWithStatistics(() => ScenarioCatalog.CreateStarted(simulator, scenario, seed), out initialStatistics);
+        statisticsPrefix = initialStatistics.Copy();
         state = initial.Clone();
         Scenario = scenario;
         Seed = seed;
@@ -63,8 +81,10 @@ public sealed class CombatSession
 
     public void Load(ScenarioId scenario, ulong seed)
     {
-        var next = ScenarioCatalog.CreateStarted(simulator, scenario, seed);
+        var next = StartWithStatistics(() => ScenarioCatalog.CreateStarted(simulator, scenario, seed), out var opening);
         var working = next.Clone();
+        initialStatistics = opening;
+        statisticsPrefix = opening.Copy();
         initial = next;
         state = working;
         Scenario = scenario;
@@ -80,8 +100,10 @@ public sealed class CombatSession
         // detached initial recipe in addition to the exact started snapshot.
         ScenarioBuilder.Validate(scenario);
         var definition = scenario.DetachedCopy();
-        var next = ScenarioBuilder.CreateStarted(simulator, definition);
+        var next = StartWithStatistics(() => ScenarioBuilder.CreateStarted(simulator, definition), out var opening);
         var working = next.Clone();
+        initialStatistics = opening;
+        statisticsPrefix = opening.Copy();
         initial = next;
         state = working;
         customScenario = definition;
@@ -109,6 +131,8 @@ public sealed class CombatSession
         // Both worlds and detached metadata must validate before committing.
         // Do not call StartCombat or regenerate a recipe/seed.
         var (reset, working, recipe) = CombatSnapshotJson.Restore(document, data);
+        initialStatistics = CombatStatisticsAccumulator.AtCheckpoint(reset);
+        statisticsPrefix = CombatStatisticsAccumulator.AtCheckpoint(working);
         initial = reset;
         state = working;
         customScenario = recipe;
@@ -121,6 +145,7 @@ public sealed class CombatSession
     public void Reset()
     {
         state = initial.Clone();
+        statisticsPrefix = initialStatistics.Copy();
         ClearHistory();
         Revision++;
     }
@@ -174,14 +199,16 @@ public sealed class CombatSession
         // Human interaction is infrequent. Keep a failed/throwing effect chain
         // from leaving the displayed session half-mutated.
         var next = state.Clone();
-        simulator.ApplyAction(next, action);
-        var entry = new CombatHistoryEntry(state, next, label, decision);
+        statistics.Capture(() => { simulator.ApplyAction(next, action); return next; }, out var delta);
+        delta.RecordedDecisions = 1;
+        var entry = new CombatHistoryEntry(state, next, label, decision, delta);
         // Only a successfully resolved decision truncates a redo suffix.
         if (HistoryPosition < history.Count)
             history.RemoveRange(HistoryPosition, history.Count - HistoryPosition);
         history.Add(entry);
         if (history.Count > HistoryCapacity)
         {
+            statisticsPrefix.Merge(history[0].Statistics);
             history.RemoveAt(0);
             HistoryOmittedPrefix++;
         }
@@ -239,6 +266,8 @@ public sealed class CombatSession
         Scenario = detached.Scenario;
         Seed = detached.Seed;
         history = detached.history;
+        initialStatistics = detached.initialStatistics;
+        statisticsPrefix = detached.statisticsPrefix;
         HistoryPosition = detached.HistoryPosition;
         HistoryOmittedPrefix = document.OmittedPrefix;
         Revision++;

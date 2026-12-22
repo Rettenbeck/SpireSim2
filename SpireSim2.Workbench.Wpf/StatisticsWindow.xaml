@@ -1,0 +1,70 @@
+<Window x:Class="SpireSim2.Workbench.Wpf.StatisticsWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="SpireSim2 | Combat statistics" Width="1190" Height="680" MinWidth="780" MinHeight="480"
+        Background="{StaticResource BackgroundBrush}" FontFamily="Segoe UI" FontSize="13"
+        WindowStartupLocation="CenterOwner" ShowInTaskbar="False">
+    <Grid Margin="18">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+        <StackPanel Margin="0,0,0,10">
+            <TextBlock Text="Combat statistics" FontSize="24" FontWeight="SemiBold"/>
+            <TextBlock x:Name="CoverageText" Style="{StaticResource MutedText}"/>
+        </StackPanel>
+        <UniformGrid Grid.Row="1" Columns="3" Margin="0,0,0,10">
+            <Border Style="{StaticResource Panel}" Margin="0,0,6,0">
+                <StackPanel>
+                    <TextBlock Text="Cards and energy" Style="{StaticResource SectionTitle}"/>
+                    <TextBlock x:Name="EnergyText" TextWrapping="Wrap" LineHeight="20"/>
+                </StackPanel>
+            </Border>
+            <Border Style="{StaticResource Panel}" Margin="3,0,3,0">
+                <StackPanel>
+                    <TextBlock Text="Damage" Style="{StaticResource SectionTitle}"/>
+                    <TextBlock x:Name="DamageText" TextWrapping="Wrap" LineHeight="20"/>
+                </StackPanel>
+            </Border>
+            <Border Style="{StaticResource Panel}" Margin="6,0,0,0">
+                <StackPanel>
+                    <TextBlock Text="Block and HP" Style="{StaticResource SectionTitle}"/>
+                    <TextBlock x:Name="BlockText" TextWrapping="Wrap" LineHeight="20"/>
+                </StackPanel>
+            </Border>
+        </UniformGrid>
+        <DockPanel Grid.Row="2" Margin="0,0,0,8">
+            <StackPanel Orientation="Horizontal" DockPanel.Dock="Right">
+                <TextBlock Text="Group by" Margin="0,0,8,0" VerticalAlignment="Center"/>
+                <ComboBox x:Name="GroupingPicker" Width="180" SelectionChanged="GroupingChanged">
+                    <ComboBoxItem Content="Card / upgrade"/>
+                    <ComboBoxItem Content="Entity ID / upgrade"/>
+                </ComboBox>
+            </StackPanel>
+            <TextBlock Text="Direct card contributions" Style="{StaticResource SectionTitle}" Margin="0" VerticalAlignment="Center"/>
+        </DockPanel>
+        <DataGrid Grid.Row="3" x:Name="CardGrid" CanUserSortColumns="True">
+            <DataGrid.Columns>
+                <DataGridTextColumn Header="Card" Binding="{Binding Identity}" Width="*" MinWidth="170"/>
+                <DataGridTextColumn Header="Drawn" Binding="{Binding Counts.Drawn}" Width="60"/>
+                <DataGridTextColumn Header="Chosen" Binding="{Binding Counts.Chosen}" Width="64"/>
+                <DataGridTextColumn Header="Autoplay" Binding="{Binding Counts.AutoPlayed}" Width="70"/>
+                <DataGridTextColumn Header="Exec." Binding="{Binding Counts.Executions}" Width="60"/>
+                <DataGridTextColumn Header="Exec./draw" Binding="{Binding Counts.ExecutionsPerDraw, StringFormat=F2, TargetNullValue=—}" Width="81"/>
+                <DataGridTextColumn Header="Energy paid" Binding="{Binding Counts.EnergySpent}" Width="88"/>
+                <DataGridTextColumn Header="Enemy HP" Binding="{Binding Counts.EnemyHp}" Width="82"/>
+                <DataGridTextColumn Header="Enemy block" Binding="{Binding Counts.EnemyBlock}" Width="90"/>
+                <DataGridTextColumn Header="Overkill" Binding="{Binding Counts.Overkill}" Width="66"/>
+                <DataGridTextColumn Header="Block gained" Binding="{Binding Counts.BlockGained}" Width="94"/>
+            </DataGrid.Columns>
+        </DataGrid>
+        <StackPanel Grid.Row="4" Margin="0,10,0,0">
+            <TextBlock x:Name="UnattributedText" Style="{StaticResource MutedText}"/>
+            <TextBlock x:Name="ReconciliationText" Style="{StaticResource MutedText}"/>
+            <TextBlock Text="Executions count started card effects, including replays. Chosen includes solver choices; Autoplay is engine-driven. Ratios are descriptive, not card value." Style="{StaticResource MutedText}"/>
+        </StackPanel>
+    </Grid>
+</Window>

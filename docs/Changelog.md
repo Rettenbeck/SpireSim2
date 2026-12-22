@@ -151,3 +151,8 @@ Owner-thread Workbench CombatAutoRun, one-action/next-turn/end modes, actual dec
 
 ## 7.4 — exact decision history and replay (candidate)
 Bounded 256-decision Workbench timeline, exact private before/after world ownership, undo/redo/jump with monotonic revision, branch replacement only after successful transaction, explicit prefix pruning; actual manual/recommended/automatic provenance and diagnostic search settings. New strict versioned .replay.json stores exact retained origin/reset snapshot, actions and saved cursor, validates/reconstructs all actions in detached session before replacing live state. WPF timeline and replay open/save. Ordinary snapshot/recipe formats unchanged, engine/search unchanged. 55 new regression cases (721 expected), Windows build/test/GUI pending. Effect stepping and arbitrary manipulation deferred; next descriptive combat stats.
+
+
+7.4 user validated 721/721 and manual undo/redo/replay GUI, no issues.
+## 7.5 — foundational descriptive combat statistics (candidate)
+Optional value-only Core ICombatMetricSink, default null, no state/event/RNG/rule changes; precise actual draw/paid play/autoplay/execution/damage/block/HP/energy/reshuffle observation. Workbench sparse per-decision accounting, opening/prefix/revision cursor, partial snapshot/replay coverage, per-definition/per-instance grouping and modeless statistics UI. 32 headless cases (753 expected), four counting-sink benchmark cases; compare unchanged baseline benchmarks 7.4 vs 7.5. Windows build/test/GUI/measurement pending. No fitness, GameData, Search, Console, existing benchmark/test source or file schema changes.

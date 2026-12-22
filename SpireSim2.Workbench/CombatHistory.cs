@@ -79,4 +79,4 @@ public sealed record CombatHistoryRow(int Position, long Number, bool Applied, i
 /// <summary>Two adjacent entries share the same boundary world. Worlds are
 /// privately owned by CombatSession and are never mutated after publication.</summary>
 internal sealed record CombatHistoryEntry(CombatState Before, CombatState After,
-    string Label, CombatReplayDecision Decision);
+    string Label, CombatReplayDecision Decision, CombatStatisticsAccumulator Statistics);
