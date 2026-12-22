@@ -175,7 +175,7 @@ public sealed class CombatAutoRun
         if (!ObserveSession()) return null;
         try
         {
-            if (!session.TryApplyRecommendation(result))
+            if (!session.TryApplyRecommendation(result, automatic: true))
             {
                 Stop(CombatAutoStopReason.RejectedRecommendation);
                 return null;

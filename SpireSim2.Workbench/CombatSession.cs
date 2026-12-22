@@ -29,6 +29,21 @@ public sealed class CombatSession
     private CombatState initial;
     private ScenarioDefinition? customScenario;
     private readonly object sessionKey = new();
+    public const int HistoryCapacity = 256;
+    internal const long MaxOmittedPrefix = long.MaxValue - HistoryCapacity;
+    private List<CombatHistoryEntry> history = new(HistoryCapacity + 1);
+    public int HistoryPosition { get; private set; }
+    public int HistoryCount => history.Count;
+    public long HistoryOmittedPrefix { get; private set; }
+    public bool CanUndo => HistoryPosition > 0;
+    public bool CanRedo => HistoryPosition < history.Count;
+
+    private void ClearHistory()
+    {
+        history.Clear();
+        HistoryPosition = 0;
+        HistoryOmittedPrefix = 0;
+    }
     public long Revision { get; private set; }
     public int Turn => state.Turn;
     public CombatOutcome Outcome => state.Outcome;
@@ -55,6 +70,7 @@ public sealed class CombatSession
         Scenario = scenario;
         Seed = seed;
         customScenario = null;
+        ClearHistory();
         Revision++;
     }
 
@@ -71,6 +87,7 @@ public sealed class CombatSession
         customScenario = definition;
         Scenario = ScenarioId.Custom;
         Seed = definition.Seed;
+        ClearHistory();
         Revision++;
     }
 
@@ -79,10 +96,12 @@ public sealed class CombatSession
         (CanExportScenario ? ScenarioCatalog.CreateEditable(Scenario, Seed) :
             throw new InvalidOperationException("DPending is a suspended combat, not an editable initial scenario."));
 
-    public CombatSnapshotDocument CaptureSnapshot() => new()
+    public CombatSnapshotDocument CaptureSnapshot() => CaptureBoundary(state);
+
+    private CombatSnapshotDocument CaptureBoundary(CombatState current) => new()
     {
         Scenario = Scenario, Seed = Seed, InitialScenario = customScenario?.DetachedCopy(),
-        Initial = initial.CaptureSnapshot(), Current = state.CaptureSnapshot()
+        Initial = initial.CaptureSnapshot(), Current = current.CaptureSnapshot()
     };
 
     public void LoadSnapshot(CombatSnapshotDocument document)
@@ -95,12 +114,14 @@ public sealed class CombatSession
         customScenario = recipe;
         Scenario = document.Scenario;
         Seed = document.Seed;
+        ClearHistory();
         Revision++;
     }
 
     public void Reset()
     {
         state = initial.Clone();
+        ClearHistory();
         Revision++;
     }
 
@@ -124,23 +145,103 @@ public sealed class CombatSession
 
     /// <summary>Only a result belonging to this exact session revision may be
     /// applied. Revalidate legality through the normal transactional path.</summary>
-    public bool TryApplyRecommendation(CombatSearchReport report) =>
-        IsCurrent(report) && !report.Cancelled && report.Recommendation is CombatAction action && TryApply(action);
+    public bool TryApplyRecommendation(CombatSearchReport report) => TryApplyRecommendation(report, false);
+
+    internal bool TryApplyRecommendation(CombatSearchReport report, bool automatic) =>
+        IsCurrent(report) && !report.Cancelled && report.Recommendation is CombatAction action &&
+        TryApplyRecorded(new CombatReplayDecision
+        {
+            Action = action, Origin = automatic ? CombatActionOrigin.Automatic : CombatActionOrigin.Recommendation,
+            Search = CombatReplaySearch.From(report)
+        });
 
     // Detached world for tests and future privileged diagnostics; never hand it
     // directly to a restricted policy without constructing an observation.
     public CombatState CloneState() => state.Clone();
 
-    public bool TryApply(CombatAction action)
+    public bool TryApply(CombatAction action) => TryApplyRecorded(new CombatReplayDecision
     {
+        Action = action, Origin = CombatActionOrigin.Manual, Search = null
+    });
+
+    private bool TryApplyRecorded(CombatReplayDecision decision)
+    {
+        var action = decision.Action;
         if (!simulator.IsLegal(state, action)) return false;
+        if (HistoryPosition == HistoryCapacity && HistoryOmittedPrefix == MaxOmittedPrefix)
+            throw new InvalidOperationException("Replay decision numbering limit reached. Reset or load a checkpoint.");
+        string label = ActionLabel(action);
         // Human interaction is infrequent. Keep a failed/throwing effect chain
         // from leaving the displayed session half-mutated.
         var next = state.Clone();
         simulator.ApplyAction(next, action);
+        var entry = new CombatHistoryEntry(state, next, label, decision);
+        // Only a successfully resolved decision truncates a redo suffix.
+        if (HistoryPosition < history.Count)
+            history.RemoveRange(HistoryPosition, history.Count - HistoryPosition);
+        history.Add(entry);
+        if (history.Count > HistoryCapacity)
+        {
+            history.RemoveAt(0);
+            HistoryOmittedPrefix++;
+        }
+        HistoryPosition = history.Count;
         state = next;
         Revision++;
         return true;
+    }
+
+    public IReadOnlyList<CombatHistoryRow> GetHistory() =>
+        Array.AsReadOnly(history.Select((entry, i) => new CombatHistoryRow(
+            i + 1, HistoryOmittedPrefix + i + 1, i < HistoryPosition, entry.Before.Turn,
+            entry.Label, entry.Decision, entry.Before.Creature(entry.Before.PlayerId).Hp,
+            entry.After.Creature(entry.After.PlayerId).Hp, entry.After.Outcome)).ToArray());
+
+    public bool TryUndo() => CanUndo && TryNavigateHistory(HistoryPosition - 1);
+    public bool TryRedo() => CanRedo && TryNavigateHistory(HistoryPosition + 1);
+
+    /// <summary>Restore a retained exact boundary, including RNG and suspended
+    /// effects. No search/re-simulation. Revision always advances on navigation.</summary>
+    public bool TryNavigateHistory(int position)
+    {
+        if (position < 0 || position > history.Count || position == HistoryPosition) return false;
+        state = position == 0 ? history[0].Before : history[position - 1].After;
+        HistoryPosition = position;
+        Revision++;
+        return true;
+    }
+
+    public CombatReplayDocument CaptureReplay() => new()
+    {
+        Start = CaptureBoundary(history.Count == 0 ? state : history[0].Before),
+        OmittedPrefix = HistoryOmittedPrefix, Cursor = HistoryPosition,
+        Decisions = history.Select(entry => entry.Decision).ToArray()
+    };
+
+    public void LoadReplay(CombatReplayDocument document)
+    {
+        ArgumentNullException.ThrowIfNull(document);
+        document.ValidateHeader();
+        // Reconstruct ALL decisions in a detached session first, even the redo
+        // suffix beyond Cursor. Failure leaves the existing session untouched.
+        var detached = new CombatSession();
+        detached.LoadSnapshot(document.Start);
+        foreach (var decision in document.Decisions)
+        {
+            if (!detached.TryApplyRecorded(decision))
+                throw new InvalidDataException($"Illegal replay decision {detached.HistoryCount + 1}.");
+        }
+        detached.TryNavigateHistory(document.Cursor);
+        // Immutable metadata and privately owned worlds can now transfer.
+        initial = detached.initial;
+        state = detached.state;
+        customScenario = detached.customScenario;
+        Scenario = detached.Scenario;
+        Seed = detached.Seed;
+        history = detached.history;
+        HistoryPosition = detached.HistoryPosition;
+        HistoryOmittedPrefix = document.OmittedPrefix;
+        Revision++;
     }
 
     public CombatView GetView(bool revealDrawOrder = false)

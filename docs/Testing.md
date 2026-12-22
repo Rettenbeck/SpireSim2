@@ -121,3 +121,9 @@ Five InformationDiagnosticsTests (251 expected): deterministic plain/timed/proje
 
 ## 7.3b
 51 additional headless WorkbenchAutoPlayTests cases (45 InlineData + 6 facts), 666 expected. All six modes, no mutation before commit, real-action/turn/terminal stops, DPending, multi-decision parity against explicit fresh search plus transactional apply, no terminal sample, strict/fallback coverage, external revision and request-identity mismatch, explicit/token/worker cancellation, worker faults, unsupported pending, independent seed wrap, monotonic injected-clock whole-run deadlines and per-search clamping, limits validation. Fixed iteration seeds for parity; no wall-clock performance threshold. Author cannot run .NET/Windows GUI; build, tests and manual smoke pending user. Core/Search unchanged; no benchmark sweep required.
+
+
+7.3b validated by user: 666/666, automatic combat and additional manual UI checks passed.
+
+## 7.4
+55 additional headless WorkbenchHistoryTests cases (49 InlineData + 6 facts), 721 expected. Exact logical-state/typed cursors and RNG parity across all six fixtures and navigation; fresh re-execution after undo of random generation/targeting/reshuffle; pending and nested/synthetic optional decisions, branch truncation only on successful new commit; terminal undo/redo; replay cursor, retained capacity/omitted prefix and original reset checkpoint; manual and search/automatic provenance; stale results even after return to identical state; auto stop on undo; reset/load/snapshot clearing and detached DTOs; malformed replay including illegal redo suffix, strict JSON and atomic save. No local SDK/WPF; user build/tests/GUI pending. No new engine/search benchmark suite.

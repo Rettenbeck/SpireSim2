@@ -145,3 +145,9 @@ User confirmed 508/508 for 7.2a and 562/562 for 7.2b plus successful manual edit
 
 ## 7.3b — automatic combat play (candidate)
 Owner-thread Workbench CombatAutoRun, one-action/next-turn/end modes, actual decision cap and whole-run monotonic cooperative deadline, per-decision fresh search and deterministic independent seed schedule. Request identity added to detached reports. Explicit cancel, stale/external changes, missing/no-coverage recommendation, unsupported context and failures stop without further commits. Modeless WPF automatic controls and progress, historical executed recommendation, shared MainWindow action history/refresh path. 51 new headless cases (666 expected), build/test/GUI pending. Core, GameData, Search, Console, Benchmarks and schemas unchanged; no batch comparison or advanced diagnostic UI yet.
+
+
+7.3b user validated: 666/666, automatic combat and additional manual GUI checks successful. Reported manual outperformance of strongest tested privileged search on two seeds; user requests defer search-strength work until after Phase 7.
+
+## 7.4 — exact decision history and replay (candidate)
+Bounded 256-decision Workbench timeline, exact private before/after world ownership, undo/redo/jump with monotonic revision, branch replacement only after successful transaction, explicit prefix pruning; actual manual/recommended/automatic provenance and diagnostic search settings. New strict versioned .replay.json stores exact retained origin/reset snapshot, actions and saved cursor, validates/reconstructs all actions in detached session before replacing live state. WPF timeline and replay open/save. Ordinary snapshot/recipe formats unchanged, engine/search unchanged. 55 new regression cases (721 expected), Windows build/test/GUI pending. Effect stepping and arbitrary manipulation deferred; next descriptive combat stats.

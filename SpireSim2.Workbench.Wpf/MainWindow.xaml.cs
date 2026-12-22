@@ -1,4 +1,3 @@
-using System.Collections.ObjectModel;
 using System.Globalization;
 using Microsoft.Win32;
 using System.IO;
@@ -11,7 +10,6 @@ namespace SpireSim2.Workbench.Wpf;
 public partial class MainWindow : Window
 {
     private readonly CombatSession session = new(ScenarioId.Starter, 50);
-    private readonly ObservableCollection<string> history = new();
     private CombatView? view;
     private bool refreshing;
     private SearchWindow? searchWindow;
@@ -20,7 +18,6 @@ public partial class MainWindow : Window
     {
         InitializeComponent();
         SyncScenarioPicker();
-        HistoryList.ItemsSource = history;
         Refresh();
         StatusText.Text = "Select a legal action or open action analysis. Synthetic test enemies.";
     }
@@ -61,6 +58,7 @@ public partial class MainWindow : Window
                 : view.Outcome.ToString();
             ContextText.Text = $"{session.ScenarioName} · Seed {view.Seed} · Turn {view.Turn}";
             SaveScenarioButton.IsEnabled = session.CanExportScenario;
+            RefreshHistory();
         }
         finally { refreshing = false; }
         searchWindow?.Synchronize();
@@ -81,7 +79,6 @@ public partial class MainWindow : Window
             else
                 session.Load(scenario.Id, seed);
             SyncScenarioPicker();
-            history.Clear();
             Refresh();
             StatusText.Text = scenario.Description;
         }
@@ -92,7 +89,6 @@ public partial class MainWindow : Window
     {
         session.Reset();
         SyncScenarioPicker();
-        history.Clear();
         Refresh();
         StatusText.Text = "Restored the original started state, including RNG and pending choices.";
     }
@@ -113,7 +109,6 @@ public partial class MainWindow : Window
         if (editor.ShowDialog() != true || editor.Result is not ScenarioDefinition scenario) return;
         session.Load(scenario);
         SyncScenarioPicker();
-        history.Clear();
         Refresh();
         StatusText.Text = "Started custom scenario. Reset restores this opening state.";
     }
@@ -171,9 +166,8 @@ public partial class MainWindow : Window
             if (dialog.ShowDialog(this) != true) return;
             session.LoadSnapshot(CombatSnapshotJson.LoadFile(dialog.FileName));
             SyncScenarioPicker();
-            history.Clear();
             Refresh();
-            StatusText.Text = $"Loaded exact combat: {Path.GetFileName(dialog.FileName)}. Reset checkpoint restored; recent actions cleared.";
+            StatusText.Text = $"Loaded exact combat: {Path.GetFileName(dialog.FileName)}. Reset checkpoint restored; timeline cleared.";
         }
         catch (Exception ex) { StatusText.Text = $"Unable to open combat snapshot: {ex.Message}"; }
     }
@@ -274,14 +268,13 @@ public partial class MainWindow : Window
     {
         try
         {
-            int turn = view?.Turn ?? 0;
             if (!(recommendation is null ? session.TryApply(row.Action) : session.TryApplyRecommendation(recommendation)))
             {
                 Refresh();
                 StatusText.Text = "The action is no longer legal. State unchanged.";
                 return;
             }
-            RecordAction(turn, row.Label);
+            RecordAction(row.Label);
         }
         catch (Exception ex)
         {
@@ -290,14 +283,88 @@ public partial class MainWindow : Window
         }
     }
     private void RecordAutomaticStep(CombatAutoStep step) =>
-        RecordAction(step.Turn, step.Label);
+        RecordAction(step.Label);
 
-    private void RecordAction(int turn, string label)
+    private void RecordAction(string label)
     {
-        history.Insert(0, $"T{turn}: {label}");
-        if (history.Count > 100) history.RemoveAt(history.Count - 1);
         Refresh();
         StatusText.Text = label;
+    }
+
+    private void RefreshHistory()
+    {
+        var rows = session.GetHistory();
+        HistoryList.ItemsSource = rows;
+        HistoryList.SelectedIndex = session.HistoryPosition - 1;
+        if (HistoryList.SelectedItem is CombatHistoryRow row) HistoryList.ScrollIntoView(row);
+        UndoButton.IsEnabled = session.CanUndo;
+        RedoButton.IsEnabled = session.CanRedo;
+        JumpButton.IsEnabled = false;
+        HistoryPositionText.Text = $"Position {session.HistoryOmittedPrefix + session.HistoryPosition} / " +
+            $"{session.HistoryOmittedPrefix + session.HistoryCount}" +
+            (session.HistoryOmittedPrefix > 0 ? $" · earlier {session.HistoryOmittedPrefix} omitted" : "") +
+            (session.CanRedo ? $" · {session.HistoryCount - session.HistoryPosition} redo available" : "");
+    }
+
+    private void History_SelectionChanged(object sender, SelectionChangedEventArgs e)
+    {
+        if (refreshing || JumpButton is null) return;
+        JumpButton.IsEnabled = HistoryList.SelectedItem is CombatHistoryRow row &&
+            row.Position != session.HistoryPosition;
+    }
+
+    private void HistoryMoved()
+    {
+        Refresh(); // revision changed, so any detached search is invalidated
+        StatusText.Text = "Restored exact decision boundary. Playing a new action discards the redo branch.";
+    }
+
+    private void Undo_Click(object sender, RoutedEventArgs e)
+    {
+        if (session.TryUndo()) HistoryMoved();
+    }
+
+    private void Redo_Click(object sender, RoutedEventArgs e)
+    {
+        if (session.TryRedo()) HistoryMoved();
+    }
+
+    private void Jump_Click(object sender, RoutedEventArgs e)
+    {
+        if (HistoryList.SelectedItem is CombatHistoryRow row &&
+            session.TryNavigateHistory(row.Position)) HistoryMoved();
+    }
+
+    private const string ReplayFilter = "SpireSim2 combat replay (*.replay.json)|*.replay.json|JSON files (*.json)|*.json";
+
+    private void OpenReplay_Click(object sender, RoutedEventArgs e)
+    {
+        try
+        {
+            var dialog = new OpenFileDialog { Filter = ReplayFilter, CheckFileExists = true };
+            if (dialog.ShowDialog(this) != true) return;
+            session.LoadReplay(CombatReplayJson.LoadFile(dialog.FileName));
+            SyncScenarioPicker();
+            Refresh();
+            StatusText.Text = $"Loaded retained decision timeline: {Path.GetFileName(dialog.FileName)}.";
+        }
+        catch (Exception ex) { StatusText.Text = $"Unable to open combat replay: {ex.Message}"; }
+    }
+
+    private void SaveReplay_Click(object sender, RoutedEventArgs e)
+    {
+        try
+        {
+            var dialog = new SaveFileDialog
+            {
+                Filter = ReplayFilter, DefaultExt = ".replay.json", AddExtension = true,
+                FileName = "combat.replay.json", OverwritePrompt = true
+            };
+            if (dialog.ShowDialog(this) != true) return;
+            CombatReplayJson.SaveFile(dialog.FileName, session.CaptureReplay());
+            StatusText.Text = $"Saved retained timeline, redo branch and reset checkpoint: {Path.GetFileName(dialog.FileName)}.";
+        }
+        catch (Exception ex) { StatusText.Text = $"Unable to save combat replay: {ex.Message}"; }
     }
 
 }

@@ -42,6 +42,8 @@
                     <Button x:Name="SaveScenarioButton" Content="Save initial scenario…" Click="SaveScenario_Click"/>
                     <Button Content="Open combat snapshot…" Click="OpenSnapshot_Click"/>
                     <Button Content="Save combat snapshot…" Click="SaveSnapshot_Click"/>
+                    <Button Content="Open replay…" Click="OpenReplay_Click"/>
+                    <Button Content="Save replay…" Click="SaveReplay_Click"/>
                     <Button Content="Analyze actions…" Click="OpenSearch_Click" Style="{StaticResource PrimaryButton}"/>
                 </WrapPanel>
             </Grid>
@@ -132,7 +134,7 @@
                     <Grid.RowDefinitions>
                         <RowDefinition Height="Auto"/><RowDefinition Height="Auto"/>
                         <RowDefinition Height="*"/><RowDefinition Height="Auto"/>
-                        <RowDefinition Height="Auto"/><RowDefinition Height="116"/>
+                        <RowDefinition Height="Auto"/><RowDefinition Height="156"/>
                     </Grid.RowDefinitions>
                     <TextBlock Text="Actions" Style="{StaticResource SectionTitle}"/>
                     <TextBlock Grid.Row="1" x:Name="DecisionText" TextWrapping="Wrap" Margin="0,0,0,9" FontWeight="SemiBold"/>
@@ -149,9 +151,33 @@
                         <Button x:Name="ExecuteButton" Content="Execute selected" Click="Execute_Click" IsEnabled="False" Style="{StaticResource PrimaryButton}"/>
                         <Button Grid.Column="1" x:Name="EndTurnButton" Content="End turn" Click="EndTurn_Click" IsEnabled="False" Margin="0"/>
                     </Grid>
-                    <TextBlock Grid.Row="4" Text="Recent actions" Style="{StaticResource SectionTitle}" FontSize="14" Margin="0,0,0,6"/>
-                    <ListBox Grid.Row="5" x:Name="HistoryList" BorderBrush="{StaticResource LineBrush}" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
-                        <ListBox.ItemTemplate><DataTemplate><TextBlock Text="{Binding}" TextWrapping="Wrap" Padding="2,3"/></DataTemplate></ListBox.ItemTemplate>
+                    <StackPanel Grid.Row="4" Margin="0,0,0,6">
+                        <TextBlock Text="Decision history" Style="{StaticResource SectionTitle}" FontSize="14" Margin="0,0,0,3"/>
+                        <TextBlock x:Name="HistoryPositionText" Style="{StaticResource MutedText}" Margin="0,0,0,5"/>
+                        <WrapPanel>
+                            <Button x:Name="UndoButton" Content="Undo" Click="Undo_Click" IsEnabled="False"/>
+                            <Button x:Name="RedoButton" Content="Redo" Click="Redo_Click" IsEnabled="False"/>
+                            <Button x:Name="JumpButton" Content="Go to selected" Click="Jump_Click" IsEnabled="False" ToolTip="Restore the exact state after the selected decision."/>
+                        </WrapPanel>
+                    </StackPanel>
+                    <ListBox Grid.Row="5" x:Name="HistoryList" BorderBrush="{StaticResource LineBrush}"
+                             SelectionChanged="History_SelectionChanged" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                        <ListBox.ItemTemplate>
+                            <DataTemplate>
+                                <TextBlock Text="{Binding Display}" TextWrapping="Wrap" Padding="2,3">
+                                    <TextBlock.Style>
+                                        <Style TargetType="TextBlock">
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding Applied}" Value="False">
+                                                    <Setter Property="Foreground" Value="{StaticResource MutedBrush}"/>
+                                                    <Setter Property="FontStyle" Value="Italic"/>
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </TextBlock.Style>
+                                </TextBlock>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
                     </ListBox>
                 </Grid>
             </Border>

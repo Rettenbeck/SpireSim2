@@ -18,10 +18,10 @@ public static class CombatSnapshotJson
     [
         typeof(Entity), typeof(CreatureState), typeof(CardState), typeof(OwnedState),
         typeof(PlayerState), typeof(SpireSim2.Core.Attribute), typeof(EffectInstance),
-        typeof(CombatEvent), typeof(PendingDecision), typeof(RandomStreamSnapshot)
+        typeof(CombatEvent), typeof(PendingDecision), typeof(RandomStreamSnapshot), typeof(CombatAction)
     ];
 
-    private static readonly JsonSerializerOptions Options = new()
+    internal static readonly JsonSerializerOptions Options = new()
     {
         PropertyNamingPolicy = JsonNamingPolicy.CamelCase,
         WriteIndented = true,
@@ -121,7 +121,7 @@ public static class CombatSnapshotJson
             throw new InvalidDataException("Combat snapshot file is too large.");
     }
 
-    private static void CheckDuplicateNames(JsonElement e)
+    internal static void CheckDuplicateNames(JsonElement e)
     {
         if (e.ValueKind == JsonValueKind.Object)
         {
