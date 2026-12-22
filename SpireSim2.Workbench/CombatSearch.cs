@@ -50,6 +50,7 @@ public sealed record CombatSearchActionRow(CombatAction Action, string Label,
 public sealed class CombatSearchReport
 {
     internal object SessionKey { get; }
+    internal object RequestKey { get; }
     public long Revision { get; }
     public CombatSearchOptions Options { get; }
     public CombatAction? Recommendation { get; }
@@ -69,13 +70,14 @@ public sealed class CombatSearchReport
     public string StopReason { get; }
     public TimeSpan Elapsed { get; }
 
-    internal CombatSearchReport(object sessionKey, long revision, CombatSearchOptions options,
+    internal CombatSearchReport(object sessionKey, object requestKey, long revision, CombatSearchOptions options,
         CombatAction? recommendation, CombatSearchActionRow[] rows,
         long iterations, long incomplete, long actions, long wins, long losses,
         int? nodes, int? worlds, int? completeWorlds, bool? comparable, bool fallback,
         double? bestFitness, bool cancelled, string stopReason, TimeSpan elapsed)
     {
         SessionKey = sessionKey;
+        RequestKey = requestKey;
         Revision = revision;
         Options = options;
         Recommendation = recommendation;
@@ -104,6 +106,7 @@ public sealed class PreparedCombatSearch
 {
     private readonly SpireSim2.Core.GameData data;
     private readonly object sessionKey;
+    private readonly object requestKey = new();
     private readonly long revision;
     private readonly CombatObservation? observation;
     private readonly CombatState? exactRoot;
@@ -133,6 +136,8 @@ public sealed class PreparedCombatSearch
                 throw new InvalidOperationException("Restricted and actual legal actions differ; search refused.");
         }
     }
+
+    internal bool Owns(CombatSearchReport report) => ReferenceEquals(requestKey, report.RequestKey);
 
     public CombatSearchReport Run(CancellationToken cancellationToken = default)
     {
@@ -228,7 +233,7 @@ public sealed class PreparedCombatSearch
     {
         if (recommendation is CombatAction action && !rows.Any(r => r.Action == action && r.Visits > 0))
             throw new InvalidOperationException("Search returned an unsupported or unvisited root recommendation.");
-        return new(sessionKey, revision, Options, recommendation, rows, iterations, incomplete,
+        return new(sessionKey, requestKey, revision, Options, recommendation, rows, iterations, incomplete,
             actionCount, wins, losses, nodes, worlds, completeWorlds, comparable, fallback,
             bestFitness, cancelled, reason, elapsed);
     }

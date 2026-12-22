@@ -139,3 +139,9 @@ Split 7.2 into editable initial scenario recipes plus exact running snapshots. H
 
 ## 7.3a — interactive action analysis (candidate)
 User confirmed 508/508 for 7.2a and 562/562 for 7.2b plus successful manual editor/snapshot tests. Fix Expect A Fight display name via shared humanization; IDs/serialization unchanged. Modeless WPF analysis window and detached Workbench adapter for restricted ISMCTS/PIMC and explicitly privileged MCTS Visits/Incumbent; configurable search caps/seed/rollout weight/worlds, all root action diagnostics, opt-in covered-action Visits fallback, user-confirmed apply only, revision/session guards and cooperative cancellation. No changes to Core, GameData, Search, Console, Benchmarks or snapshot schemas. 53 new headless tests, 615 expected; build/test/GUI pending user.
+
+
+7.3a user validated: 615/615 tests and successful manual interactive GUI checks, no issues.
+
+## 7.3b — automatic combat play (candidate)
+Owner-thread Workbench CombatAutoRun, one-action/next-turn/end modes, actual decision cap and whole-run monotonic cooperative deadline, per-decision fresh search and deterministic independent seed schedule. Request identity added to detached reports. Explicit cancel, stale/external changes, missing/no-coverage recommendation, unsupported context and failures stop without further commits. Modeless WPF automatic controls and progress, historical executed recommendation, shared MainWindow action history/refresh path. 51 new headless cases (666 expected), build/test/GUI pending. Core, GameData, Search, Console, Benchmarks and schemas unchanged; no batch comparison or advanced diagnostic UI yet.

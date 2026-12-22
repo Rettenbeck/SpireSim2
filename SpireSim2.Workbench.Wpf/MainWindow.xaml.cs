@@ -201,7 +201,7 @@ public partial class MainWindow : Window
             searchWindow.Activate();
             return;
         }
-        var window = new SearchWindow(session, ApplyRecommendation) { Owner = this };
+        var window = new SearchWindow(session, ApplyRecommendation, RecordAutomaticStep) { Owner = this };
         searchWindow = window;
         window.Closed += (_, _) => { if (ReferenceEquals(searchWindow, window)) searchWindow = null; };
         window.Show(); // modeless: MainWindow remains interactive
@@ -281,10 +281,7 @@ public partial class MainWindow : Window
                 StatusText.Text = "The action is no longer legal. State unchanged.";
                 return;
             }
-            history.Insert(0, $"T{turn}: {row.Label}");
-            if (history.Count > 100) history.RemoveAt(history.Count - 1);
-            Refresh();
-            StatusText.Text = row.Label;
+            RecordAction(turn, row.Label);
         }
         catch (Exception ex)
         {
@@ -292,4 +289,15 @@ public partial class MainWindow : Window
             StatusText.Text = $"Action failed: {ex.Message}";
         }
     }
+    private void RecordAutomaticStep(CombatAutoStep step) =>
+        RecordAction(step.Turn, step.Label);
+
+    private void RecordAction(int turn, string label)
+    {
+        history.Insert(0, $"T{turn}: {label}");
+        if (history.Count > 100) history.RemoveAt(history.Count - 1);
+        Refresh();
+        StatusText.Text = label;
+    }
+
 }

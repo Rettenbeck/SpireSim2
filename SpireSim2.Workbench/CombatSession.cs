@@ -30,6 +30,8 @@ public sealed class CombatSession
     private ScenarioDefinition? customScenario;
     private readonly object sessionKey = new();
     public long Revision { get; private set; }
+    public int Turn => state.Turn;
+    public CombatOutcome Outcome => state.Outcome;
     public ScenarioId Scenario { get; private set; }
     public ulong Seed { get; private set; }
     public string ScenarioName => customScenario?.Name ?? Scenario.ToString();
